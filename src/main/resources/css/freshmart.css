@@ -1,0 +1,205 @@
+/*
+ * FreshMart stylesheet (K2703055) - the ONLY stylesheet in the app.
+ *
+ * Palette
+ *   deep green   #1B4332  sidebar, headings, primary buttons, prices
+ *   fresh green  #52B788  active nav, accents, tags
+ *   white        #FFFFFF  cards
+ *   page         #F6FBF8  page background
+ *   border       #CFE6D8  1px borders
+ *   black        #111111  ALL hover states
+ *   soft amber   #F4C46B / #FFF4DD  "Low stock" tag only
+ */
+
+/* ---------- Base ---------- */
+.root {
+    -fm-deep-green: #1B4332;
+    -fm-fresh-green: #52B788;
+    -fm-white: #FFFFFF;
+    -fm-page-bg: #F6FBF8;
+    -fm-border: #CFE6D8;
+    -fm-hover: #111111;
+    -fm-text: #1F2D26;
+    -fm-muted: #5F7268;
+    -fm-amber: #B7791F;
+    -fm-amber-bg: #FFF4DD;
+    -fm-error: #B42318;
+
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 14px;
+    -fx-text-fill: -fm-text;
+}
+
+.app-root {
+    -fx-background-color: -fm-page-bg;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+    -fx-background-color: -fm-deep-green;
+    -fx-padding: 28 16 20 16;
+    -fx-spacing: 6;
+    -fx-pref-width: 220;
+}
+
+.sidebar-brand {
+    -fx-text-fill: -fm-white;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 8 0 8;
+}
+
+.sidebar-tagline {
+    -fx-text-fill: #B7E4C7;
+    -fx-font-size: 12px;
+    -fx-padding: 0 8 24 8;
+}
+
+.sidebar-footer {
+    -fx-text-fill: #95D5B2;
+    -fx-font-size: 11px;
+    -fx-padding: 0 8 0 8;
+}
+
+.nav-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #D8F3DC;
+    -fx-alignment: center-left;
+    -fx-padding: 10 14 10 14;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.nav-button.active {
+    -fx-background-color: -fm-fresh-green;
+    -fx-text-fill: -fm-white;
+    -fx-font-weight: bold;
+}
+
+.nav-button:hover {
+    -fx-background-color: -fm-hover;
+    -fx-text-fill: -fm-white;
+}
+
+/* ---------- Content ---------- */
+.content-area {
+    -fx-background-color: -fm-page-bg;
+}
+
+.page {
+    -fx-padding: 32;
+    -fx-spacing: 20;
+}
+
+.page-title {
+    -fx-text-fill: -fm-deep-green;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.muted-text {
+    -fx-text-fill: -fm-muted;
+}
+
+.price {
+    -fx-text-fill: -fm-deep-green;
+    -fx-font-weight: bold;
+}
+
+.error-text {
+    -fx-text-fill: -fm-error;
+    -fx-font-size: 12px;
+}
+
+/* ---------- Cards ---------- */
+.card {
+    -fx-background-color: -fm-white;
+    -fx-background-radius: 12;
+    -fx-border-color: -fm-border;
+    -fx-border-width: 1;
+    -fx-border-radius: 12;
+    -fx-padding: 24;
+    -fx-spacing: 12;
+}
+
+.card:hover {
+    -fx-border-color: -fm-hover;
+}
+
+/* ---------- Buttons ---------- */
+.primary-button {
+    -fx-background-color: -fm-deep-green;
+    -fx-text-fill: -fm-white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 9 18 9 18;
+    -fx-cursor: hand;
+}
+
+.primary-button:hover {
+    -fx-background-color: -fm-hover;
+}
+
+.secondary-button {
+    -fx-background-color: -fm-white;
+    -fx-text-fill: -fm-deep-green;
+    -fx-border-color: -fm-border;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.secondary-button:hover {
+    -fx-background-color: -fm-hover;
+    -fx-text-fill: -fm-white;
+    -fx-border-color: -fm-hover;
+}
+
+/* ---------- Chips and tags ---------- */
+.chip {
+    -fx-background-color: -fm-white;
+    -fx-text-fill: -fm-deep-green;
+    -fx-border-color: -fm-border;
+    -fx-border-radius: 16;
+    -fx-background-radius: 16;
+    -fx-padding: 6 14 6 14;
+    -fx-cursor: hand;
+}
+
+.chip.active {
+    -fx-background-color: -fm-fresh-green;
+    -fx-text-fill: -fm-white;
+    -fx-border-color: -fm-fresh-green;
+}
+
+.chip:hover {
+    -fx-background-color: -fm-hover;
+    -fx-text-fill: -fm-white;
+    -fx-border-color: -fm-hover;
+}
+
+.tag {
+    -fx-background-color: #D8F3DC;
+    -fx-text-fill: -fm-deep-green;
+    -fx-background-radius: 8;
+    -fx-padding: 2 8 2 8;
+    -fx-font-size: 11px;
+}
+
+.tag-low-stock {
+    -fx-background-color: -fm-amber-bg;
+    -fx-text-fill: -fm-amber;
+}
+
+/* ---------- Inputs ---------- */
+.text-field, .combo-box, .date-picker {
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-border-color: -fm-border;
+    -fx-background-color: -fm-white;
+}
+
+.text-field:focused, .combo-box:focused, .date-picker:focused {
+    -fx-border-color: -fm-fresh-green;
+}

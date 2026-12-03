@@ -1,0 +1,13 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "FreshMart (K2703055)",
+            "request": "launch",
+            "mainClass": "lk.freshmart.K2703055Launcher",
+            "projectName": "freshmart-K2703055",
+            "console": "integratedTerminal"
+        }
+    ]
+}

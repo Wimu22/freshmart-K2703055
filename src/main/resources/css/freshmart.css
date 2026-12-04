@@ -203,3 +203,152 @@
 .text-field:focused, .combo-box:focused, .date-picker:focused {
     -fx-border-color: -fm-fresh-green;
 }
+
+.sidebar-nav {
+    -fx-spacing: 6;
+}
+
+.sidebar-user {
+    -fx-text-fill: #D8F3DC;
+    -fx-font-size: 12px;
+    -fx-padding: 0 8 8 8;
+}
+
+.logout-button {
+    -fx-border-color: #2D6A4F;
+    -fx-border-radius: 8;
+}
+
+/* ---------- Scrolling pages ---------- */
+.page-scroll, .page-scroll > .viewport {
+    -fx-background-color: -fm-page-bg;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.centered-page {
+    -fx-padding: 40 24 40 24;
+    -fx-background-color: -fm-page-bg;
+}
+
+/* ---------- Login ---------- */
+.login-root {
+    -fx-background-color: -fm-white;
+}
+
+.login-panel {
+    -fx-background-color: -fm-white;
+    -fx-padding: 48 56 48 56;
+    -fx-spacing: 14;
+    -fx-pref-width: 480;
+    -fx-min-width: 420;
+    -fx-max-width: 480;
+}
+
+.login-brand {
+    -fx-text-fill: -fm-fresh-green;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.segmented {
+    -fx-background-color: -fm-page-bg;
+    -fx-background-radius: 8;
+    -fx-border-color: -fm-border;
+    -fx-border-radius: 8;
+    -fx-padding: 4;
+    -fx-spacing: 4;
+}
+
+.segment {
+    -fx-background-color: transparent;
+    -fx-text-fill: -fm-deep-green;
+    -fx-background-radius: 6;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.segment:selected {
+    -fx-background-color: -fm-deep-green;
+    -fx-text-fill: -fm-white;
+    -fx-font-weight: bold;
+}
+
+.segment:hover {
+    -fx-background-color: -fm-hover;
+    -fx-text-fill: -fm-white;
+}
+
+/* ---------- Images ---------- */
+.image-box {
+    -fx-background-color: #E9F5EE;
+}
+
+.image-fallback {
+    -fx-background-color: linear-gradient(to bottom right, #1B4332, #2D6A4F);
+    -fx-padding: 24;
+}
+
+.image-fallback-text {
+    -fx-text-fill: #D8F3DC;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-alignment: center;
+}
+
+/* ---------- Forms ---------- */
+.form {
+    -fx-spacing: 14;
+}
+
+.form-card {
+    -fx-max-width: 520;
+    -fx-spacing: 16;
+    -fx-padding: 32;
+}
+
+.form-field {
+    -fx-spacing: 6;
+}
+
+.field-label {
+    -fx-text-fill: -fm-deep-green;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.text-field, .password-field {
+    -fx-padding: 8 10 8 10;
+}
+
+.text-field.field-invalid, .combo-box.field-invalid {
+    -fx-border-color: -fm-error;
+}
+
+.hint-text {
+    -fx-text-fill: -fm-muted;
+    -fx-font-size: 12px;
+}
+
+.hyperlink.link {
+    -fx-text-fill: -fm-deep-green;
+    -fx-font-weight: bold;
+    -fx-border-color: transparent;
+    -fx-padding: 0 4 0 4;
+}
+
+.hyperlink.link:hover {
+    -fx-text-fill: -fm-hover;
+    -fx-underline: true;
+}
+
+.hyperlink.link:visited {
+    -fx-text-fill: -fm-deep-green;
+}
+
+.success-text {
+    -fx-text-fill: -fm-deep-green;
+    -fx-background-color: #D8F3DC;
+    -fx-background-radius: 8;
+    -fx-padding: 8 12 8 12;
+}

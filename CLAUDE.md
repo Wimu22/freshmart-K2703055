@@ -64,6 +64,8 @@ The full brief is in `docs/BRIEF.md`. Read it when you need exact wording of a r
 8. Delivery date must be from tomorrow up to 14 days ahead; today and past dates are rejected.
 9. Stock status is derived from quantity: 0 = Out of Stock, below a low-stock threshold (5) = Low Stock, otherwise In Stock. Admin can also set it manually.
 10. Ordered quantity cannot exceed available stock. Placing an order reduces stock; cancelling restores it.
+11. Administrator login: the brief does not describe admin accounts, so there is one fixed demo login (username `admin`, password `admin123`). It only separates admin and customer screens for the demo; it is not meant to be secure.
+12. Customer login: customers log in with their registered NIC only (the brief's registration fields do not include a password).
 
 ## Required design patterns (each must be clearly identifiable in code and class diagram)
 - **Builder** – `K2703055OrderBuilder` builds an order step by step (customer, products and quantities, delivery date, time slot, initial status). `build()` validates ALL order rules and reports every violation.

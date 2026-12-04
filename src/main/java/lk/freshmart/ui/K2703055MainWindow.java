@@ -2,8 +2,9 @@ package lk.freshmart.ui;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
-import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -14,29 +15,64 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 /**
- * The main window layout: a deep-green sidebar with navigation buttons on the
- * left and a content area on the right.
+ * The logged-in layout shared by the customer and admin areas: a deep-green
+ * sidebar with navigation buttons on the left and the selected page on the
+ * right.
  *
- * <p>For Day 1 each navigation item only shows a placeholder card; the real
- * screens (Shop, Cart, My orders, Account, admin screens) replace these
- * placeholders on later days. All look-and-feel comes from style classes in
- * {@code freshmart.css}; there are no inline styles here.</p>
+ * <p>Each navigation item is registered with {@link #addPage} together with a
+ * small function that builds its page. The page is rebuilt every time it is
+ * selected, so it always shows up-to-date data.</p>
  */
 public class K2703055MainWindow {
 
-    private static final String[] NAV_ITEMS = {"Shop", "Cart", "My orders", "Account"};
-
     private final BorderPane root = new BorderPane();
     private final StackPane content = new StackPane();
+    private final VBox navBox = new VBox();
     private final List<Button> navButtons = new ArrayList<>();
+    private final List<Supplier<Node>> pageFactories = new ArrayList<>();
 
-    /** Creates the layout and selects the first navigation item. */
-    public K2703055MainWindow() {
+    /**
+     * Creates the layout.
+     *
+     * @param areaName  shown under the brand, e.g. "Customer" or "Administrator"
+     * @param userLabel who is logged in, shown at the bottom of the sidebar
+     * @param onLogout  what to do when "Log out" is clicked
+     */
+    public K2703055MainWindow(String areaName, String userLabel, Runnable onLogout) {
         root.getStyleClass().add("app-root");
         content.getStyleClass().add("content-area");
-        root.setLeft(buildSidebar());
+        root.setLeft(buildSidebar(areaName, userLabel, onLogout));
         root.setCenter(content);
-        selectNav(navButtons.get(0));
+    }
+
+    /**
+     * Adds a navigation item and the page it opens.
+     *
+     * @param label       the button text, e.g. "Shop"
+     * @param pageFactory builds the page each time it is opened
+     */
+    public void addPage(String label, Supplier<Node> pageFactory) {
+        Button button = new Button(label);
+        button.getStyleClass().add("nav-button");
+        button.setMaxWidth(Double.MAX_VALUE);
+        int index = navButtons.size();
+        button.setOnAction(event -> selectPage(index));
+        navButtons.add(button);
+        pageFactories.add(pageFactory);
+        navBox.getChildren().add(button);
+    }
+
+    /**
+     * Opens a page by its position in the sidebar.
+     *
+     * @param index position of the navigation item (0 = first)
+     */
+    public void selectPage(int index) {
+        for (Button button : navButtons) {
+            button.getStyleClass().remove("active");
+        }
+        navButtons.get(index).getStyleClass().add("active");
+        content.getChildren().setAll(pageFactories.get(index).get());
     }
 
     /**
@@ -48,59 +84,32 @@ public class K2703055MainWindow {
         return root;
     }
 
-    /** Builds the sidebar: brand name, navigation buttons and footer. */
-    private VBox buildSidebar() {
+    /** Builds the sidebar: brand, navigation buttons, user name and log out. */
+    private VBox buildSidebar(String areaName, String userLabel, Runnable onLogout) {
         Label brand = new Label("FreshMart");
         brand.getStyleClass().add("sidebar-brand");
-        Label tagline = new Label("Groceries to your door");
-        tagline.getStyleClass().add("sidebar-tagline");
+        Label area = new Label(areaName);
+        area.getStyleClass().add("sidebar-tagline");
 
-        VBox sidebar = new VBox(brand, tagline);
-        sidebar.getStyleClass().add("sidebar");
-
-        for (String item : NAV_ITEMS) {
-            Button button = new Button(item);
-            button.getStyleClass().add("nav-button");
-            button.setMaxWidth(Double.MAX_VALUE);
-            button.setOnAction(event -> selectNav(button));
-            navButtons.add(button);
-            sidebar.getChildren().add(button);
-        }
+        navBox.getStyleClass().add("sidebar-nav");
 
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
+
+        Label user = new Label(userLabel);
+        user.getStyleClass().add("sidebar-user");
+        user.setWrapText(true);
+
+        Button logout = new Button("Log out");
+        logout.getStyleClass().addAll("nav-button", "logout-button");
+        logout.setMaxWidth(Double.MAX_VALUE);
+        logout.setOnAction(event -> onLogout.run());
+
         Label footer = new Label("K2703055 · CI6115");
         footer.getStyleClass().add("sidebar-footer");
-        sidebar.getChildren().addAll(spacer, footer);
+
+        VBox sidebar = new VBox(brand, area, navBox, spacer, user, logout, footer);
+        sidebar.getStyleClass().add("sidebar");
         return sidebar;
-    }
-
-    /** Marks a navigation button as active and shows its placeholder page. */
-    private void selectNav(Button selected) {
-        for (Button button : navButtons) {
-            button.getStyleClass().remove("active");
-        }
-        selected.getStyleClass().add("active");
-        content.getChildren().setAll(buildPlaceholder(selected.getText()));
-    }
-
-    /** Builds a simple card telling the user this screen is coming later. */
-    private VBox buildPlaceholder(String title) {
-        Label heading = new Label(title);
-        heading.getStyleClass().add("page-title");
-        Label body = new Label("This screen will be built in a later step.");
-        body.getStyleClass().add("muted-text");
-        Button primary = new Button("Primary action");
-        primary.getStyleClass().add("primary-button");
-
-        VBox card = new VBox(heading, body, primary);
-        card.getStyleClass().add("card");
-        card.setMaxWidth(520);
-        card.setMaxHeight(Region.USE_PREF_SIZE);
-
-        VBox page = new VBox(card);
-        page.getStyleClass().add("page");
-        page.setAlignment(Pos.TOP_LEFT);
-        return page;
     }
 }

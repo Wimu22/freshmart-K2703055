@@ -1,0 +1,90 @@
+package lk.freshmart.ui;
+
+import lk.freshmart.model.K2703055Customer;
+import lk.freshmart.repository.K2703055CustomerRepository;
+import lk.freshmart.repository.K2703055ProductRepository;
+import lk.freshmart.repository.K2703055SeedData;
+import lk.freshmart.service.K2703055AdminAuthService;
+import lk.freshmart.service.K2703055CustomerService;
+import lk.freshmart.service.K2703055InventoryService;
+import lk.freshmart.service.K2703055ProductSearchService;
+
+/**
+ * Holds the objects the whole application shares: the services (and the
+ * repositories behind them) and the current login session.
+ *
+ * <p>One context is created at start-up and passed to every screen, so all
+ * screens see the same in-memory data. Passing it explicitly (instead of
+ * using global static variables) keeps each screen's dependencies visible
+ * and makes the services easy to test on their own.</p>
+ */
+public class K2703055AppContext {
+
+    private final K2703055InventoryService inventoryService;
+    private final K2703055CustomerService customerService;
+    private final K2703055ProductSearchService searchService;
+    private final K2703055AdminAuthService adminAuthService;
+
+    /** The logged-in customer, or null when no customer is logged in. */
+    private K2703055Customer currentCustomer;
+
+    /**
+     * Creates the context around existing repositories.
+     *
+     * @param products  the product store
+     * @param customers the customer store
+     */
+    public K2703055AppContext(K2703055ProductRepository products, K2703055CustomerRepository customers) {
+        this.inventoryService = new K2703055InventoryService(products);
+        this.customerService = new K2703055CustomerService(customers);
+        this.searchService = new K2703055ProductSearchService(products);
+        this.adminAuthService = new K2703055AdminAuthService();
+    }
+
+    /**
+     * Creates a context filled with the demo products and customer.
+     *
+     * @return a ready-to-use context
+     */
+    public static K2703055AppContext createWithSeedData() {
+        K2703055ProductRepository products = new K2703055ProductRepository();
+        K2703055CustomerRepository customers = new K2703055CustomerRepository();
+        K2703055SeedData.loadProducts(products);
+        K2703055SeedData.loadCustomers(customers);
+        return new K2703055AppContext(products, customers);
+    }
+
+    /** @return the inventory (admin) service */
+    public K2703055InventoryService getInventoryService() {
+        return inventoryService;
+    }
+
+    /** @return the customer account service */
+    public K2703055CustomerService getCustomerService() {
+        return customerService;
+    }
+
+    /** @return the product search service */
+    public K2703055ProductSearchService getSearchService() {
+        return searchService;
+    }
+
+    /** @return the administrator login service */
+    public K2703055AdminAuthService getAdminAuthService() {
+        return adminAuthService;
+    }
+
+    /** @return the logged-in customer, or null if none */
+    public K2703055Customer getCurrentCustomer() {
+        return currentCustomer;
+    }
+
+    /**
+     * Records which customer is logged in.
+     *
+     * @param customer the customer, or null to log out
+     */
+    public void setCurrentCustomer(K2703055Customer customer) {
+        this.currentCustomer = customer;
+    }
+}

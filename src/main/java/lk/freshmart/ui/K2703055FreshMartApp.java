@@ -4,11 +4,13 @@ import java.net.URL;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
+import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 
 /**
- * The JavaFX application class: creates the main stage, attaches the single
- * FreshMart stylesheet and shows the main window.
+ * The JavaFX application class: creates the shared application context
+ * (services + seed data), the window and its single stylesheet, then opens
+ * the login screen.
  */
 public class K2703055FreshMartApp extends Application {
 
@@ -25,9 +27,10 @@ public class K2703055FreshMartApp extends Application {
      */
     @Override
     public void start(Stage stage) {
-        K2703055MainWindow mainWindow = new K2703055MainWindow();
-        Scene scene = new Scene(mainWindow.getRoot(), WINDOW_WIDTH, WINDOW_HEIGHT);
+        K2703055AppContext context = K2703055AppContext.createWithSeedData();
+        Scene scene = new Scene(new Pane(), WINDOW_WIDTH, WINDOW_HEIGHT);
         scene.getStylesheets().add(stylesheetUrl());
+        new K2703055Navigator(scene, context).showLogin();
 
         stage.setTitle("FreshMart Grocery Delivery");
         stage.setMinWidth(960);

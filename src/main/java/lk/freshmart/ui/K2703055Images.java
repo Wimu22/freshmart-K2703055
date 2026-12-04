@@ -80,6 +80,22 @@ public final class K2703055Images {
      * @return the box
      */
     public static StackPane cover(Image image, String fallbackText, double width, double height) {
+        return cover(image, fallbackText, width, height, 0);
+    }
+
+    /**
+     * Same as {@link #cover(Image, String, double, double)} but with rounded
+     * corners, used for the product card pictures.
+     *
+     * @param image        the image, or null
+     * @param fallbackText text shown when the image is missing
+     * @param width        box width, or 0 to fill the available width
+     * @param height       box height, or 0 to fill the available height
+     * @param cornerRadius corner radius in pixels (0 = square corners)
+     * @return the box
+     */
+    public static StackPane cover(Image image, String fallbackText, double width, double height,
+                                  double cornerRadius) {
         StackPane box = new StackPane();
         box.getStyleClass().add("image-box");
         if (width > 0) {
@@ -92,6 +108,14 @@ public final class K2703055Images {
             box.setPrefHeight(height);
             box.setMaxHeight(height);
         }
+
+        // Clip so the content never spills outside the (optionally rounded) box.
+        Rectangle clip = new Rectangle();
+        clip.widthProperty().bind(box.widthProperty());
+        clip.heightProperty().bind(box.heightProperty());
+        clip.setArcWidth(cornerRadius * 2);
+        clip.setArcHeight(cornerRadius * 2);
+        box.setClip(clip);
 
         if (image == null) {
             Label text = new Label(fallbackText);
@@ -109,12 +133,6 @@ public final class K2703055Images {
         view.setManaged(false);
         box.setMinSize(0, 0);
         box.getChildren().add(view);
-
-        // Clip so the scaled picture never spills outside the box.
-        Rectangle clip = new Rectangle();
-        clip.widthProperty().bind(box.widthProperty());
-        clip.heightProperty().bind(box.heightProperty());
-        box.setClip(clip);
 
         // "Cover": scale so the picture fills the box, cropping the overflow.
         Runnable fit = () -> {

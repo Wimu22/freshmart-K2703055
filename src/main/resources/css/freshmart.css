@@ -564,3 +564,75 @@
     -fx-background-color: -fm-hover;
     -fx-text-fill: -fm-white;
 }
+
+/* ---------- Shop ---------- */
+.search-field {
+    -fx-padding: 11 14 11 14;
+    -fx-font-size: 14px;
+    -fx-max-width: 640;
+}
+
+.search-field:hover {
+    -fx-border-color: -fm-hover;
+}
+
+.chip-row {
+    -fx-spacing: 8;
+}
+
+.product-grid {
+    -fx-hgap: 16;
+    -fx-vgap: 16;
+    -fx-padding: 2 2 24 2;
+    -fx-background-color: -fm-page-bg;
+}
+
+.product-card {
+    -fx-padding: 12;
+    -fx-spacing: 8;
+    -fx-pref-height: 330;
+}
+
+.product-id {
+    -fx-text-fill: -fm-muted;
+    -fx-font-size: 12px;
+}
+
+.tag-category {
+    -fx-background-color: #EAF6EF;
+    -fx-text-fill: #2D6A4F;
+}
+
+.product-name {
+    -fx-text-fill: -fm-text;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.price {
+    -fx-font-size: 16px;
+}
+
+/* ---------- Scroll bars ---------- */
+.scroll-bar {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: #CFE6D8;
+    -fx-background-radius: 8;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: -fm-hover;
+}
+
+.scroll-bar .increment-button, .scroll-bar .decrement-button {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .increment-arrow, .scroll-bar .decrement-arrow {
+    -fx-padding: 0;
+    -fx-shape: " ";
+}

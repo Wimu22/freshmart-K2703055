@@ -30,6 +30,7 @@ public class K2703055MainWindow {
     private final VBox navBox = new VBox();
     private final List<Button> navButtons = new ArrayList<>();
     private final List<Supplier<Node>> pageFactories = new ArrayList<>();
+    private final Label userLabel = new Label();
 
     /**
      * Creates the layout.
@@ -76,6 +77,15 @@ public class K2703055MainWindow {
     }
 
     /**
+     * Changes the "signed in as" text, e.g. after the customer edits their name.
+     *
+     * @param text the new text
+     */
+    public void setUserLabel(String text) {
+        userLabel.setText(text);
+    }
+
+    /**
      * Returns the root node to place in the scene.
      *
      * @return the window's root node
@@ -96,9 +106,9 @@ public class K2703055MainWindow {
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
 
-        Label user = new Label(userLabel);
-        user.getStyleClass().add("sidebar-user");
-        user.setWrapText(true);
+        this.userLabel.setText(userLabel);
+        this.userLabel.getStyleClass().add("sidebar-user");
+        this.userLabel.setWrapText(true);
 
         Button logout = new Button("Log out");
         logout.getStyleClass().addAll("nav-button", "logout-button");
@@ -108,7 +118,7 @@ public class K2703055MainWindow {
         Label footer = new Label("K2703055 · CI6115");
         footer.getStyleClass().add("sidebar-footer");
 
-        VBox sidebar = new VBox(brand, area, navBox, spacer, user, logout, footer);
+        VBox sidebar = new VBox(brand, area, navBox, spacer, this.userLabel, logout, footer);
         sidebar.getStyleClass().add("sidebar");
         return sidebar;
     }

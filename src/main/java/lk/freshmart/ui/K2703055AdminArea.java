@@ -23,10 +23,8 @@ public final class K2703055AdminArea {
         K2703055MainWindow window = new K2703055MainWindow("Administrator",
                 "Signed in as\nAdministrator", navigator::showLogin);
 
-        window.addPage("Products", () -> K2703055ComingSoonView.create("Products",
-                "Add, edit and remove products, and update stock."));
-        window.addPage("Inventory", () -> K2703055ComingSoonView.create("Inventory",
-                "See stock levels grouped by category."));
+        window.addPage("Products", () -> new K2703055AdminProductsView(context).getRoot());
+        window.addPage("Inventory", () -> new K2703055InventoryView(context).getRoot());
         window.addPage("Orders", () -> K2703055ComingSoonView.create("Orders",
                 "Move orders through Placed, Confirmed, Out for Delivery and Delivered."));
         window.selectPage(0);

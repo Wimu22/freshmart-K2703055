@@ -53,11 +53,7 @@ public class K2703055InventoryService {
     public K2703055Product addProduct(String productId, String name, K2703055Category category,
                                       BigDecimal unitPrice, int stockQuantity) {
         Map<String, String> errors = new LinkedHashMap<>();
-        String idError = K2703055Validation.productIdError(productId);
-        if (idError == null && products.exists(productId)) {
-            idError = "Product ID " + productId.trim().toUpperCase() + " already exists.";
-        }
-        addIfError(errors, "productId", idError);
+        addIfError(errors, "productId", checkNewProductId(productId));
         collectDetailErrors(errors, name, category, unitPrice);
         addIfError(errors, "stockQuantity", K2703055Validation.stockQuantityError(stockQuantity));
         throwIfAny(errors);
@@ -197,6 +193,23 @@ public class K2703055InventoryService {
             inventory.put(category, products.findByCategory(category));
         }
         return inventory;
+    }
+
+    /**
+     * Checks a product ID for a new product: correct format and not used yet.
+     *
+     * @param productId the ID to check
+     * @return the error message, or null if the ID can be used
+     */
+    public String checkNewProductId(String productId) {
+        String formatError = K2703055Validation.productIdError(productId);
+        if (formatError != null) {
+            return formatError;
+        }
+        if (products.exists(productId)) {
+            return "Product ID " + productId.trim().toUpperCase() + " already exists.";
+        }
+        return null;
     }
 
     /** Looks up a product or reports a friendly "not found" error. */

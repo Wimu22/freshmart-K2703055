@@ -31,12 +31,8 @@ public class K2703055Customer {
      */
     public K2703055Customer(String nic, String fullName, String contactNumber,
                             String deliveryAddress, String email) {
-        String cleanNic = K2703055Validation.requireNonBlank(nic, "nic", "NIC").toUpperCase();
-        if (!K2703055Validation.isValidNic(cleanNic)) {
-            throw new K2703055ValidationException("nic",
-                    "NIC must be 9 digits followed by V or X, or 12 digits.");
-        }
-        this.nic = cleanNic;
+        K2703055Validation.throwIfError("nic", K2703055Validation.nicError(nic));
+        this.nic = nic.trim().toUpperCase();
         setFullName(fullName);
         setContactNumber(contactNumber);
         setDeliveryAddress(deliveryAddress);
@@ -85,12 +81,8 @@ public class K2703055Customer {
      * @param contactNumber the new number; must be exactly 10 digits
      */
     public void setContactNumber(String contactNumber) {
-        String clean = K2703055Validation.requireNonBlank(contactNumber, "contactNumber", "Contact number");
-        if (!K2703055Validation.isValidPhone(clean)) {
-            throw new K2703055ValidationException("contactNumber",
-                    "Contact number must be exactly 10 digits.");
-        }
-        this.contactNumber = clean;
+        K2703055Validation.throwIfError("contactNumber", K2703055Validation.phoneError(contactNumber));
+        this.contactNumber = contactNumber.trim();
     }
 
     /**
@@ -127,11 +119,8 @@ public class K2703055Customer {
      * @param email the new email; must be a valid address
      */
     public void setEmail(String email) {
-        String clean = K2703055Validation.requireNonBlank(email, "email", "Email");
-        if (!K2703055Validation.isValidEmail(clean)) {
-            throw new K2703055ValidationException("email", "Please enter a valid email address.");
-        }
-        this.email = clean;
+        K2703055Validation.throwIfError("email", K2703055Validation.emailError(email));
+        this.email = email.trim();
     }
 
     @Override

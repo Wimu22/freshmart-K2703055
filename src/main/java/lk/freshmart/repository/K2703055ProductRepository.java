@@ -122,29 +122,6 @@ public class K2703055ProductRepository {
     }
 
     /**
-     * Searches products whose name or product ID contains the given text
-     * (case-insensitive). A blank query returns all products.
-     *
-     * @param query the search text
-     * @return the matching products, in insertion order
-     */
-    public List<K2703055Product> search(String query) {
-        if (query == null || query.isBlank()) {
-            return findAll();
-        }
-        String needle = query.trim().toLowerCase(Locale.ROOT);
-        List<K2703055Product> result = new ArrayList<>();
-        for (K2703055Product product : productsById.values()) {
-            boolean idMatches = product.getProductId().toLowerCase(Locale.ROOT).contains(needle);
-            boolean nameMatches = product.getName().toLowerCase(Locale.ROOT).contains(needle);
-            if (idMatches || nameMatches) {
-                result.add(product);
-            }
-        }
-        return result;
-    }
-
-    /**
      * Returns the number of stored products.
      *
      * @return the product count

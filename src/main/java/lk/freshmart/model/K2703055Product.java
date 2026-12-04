@@ -26,7 +26,7 @@ public class K2703055Product {
      * Creates a product. The stock status is derived from the quantity
      * (assumption 9).
      *
-     * @param productId     unique ID, e.g. "VEG-001" (stored in upper case)
+     * @param productId     unique ID, e.g. "VEG-001": 3–20 letters, digits or hyphens (stored in upper case)
      * @param name          product name
      * @param category      product category
      * @param unitPrice     price per unit in LKR; must be greater than zero
@@ -35,8 +35,8 @@ public class K2703055Product {
      */
     public K2703055Product(String productId, String name, K2703055Category category,
                            BigDecimal unitPrice, int stockQuantity) {
-        this.productId = K2703055Validation
-                .requireNonBlank(productId, "productId", "Product ID").toUpperCase();
+        K2703055Validation.throwIfError("productId", K2703055Validation.productIdError(productId));
+        this.productId = productId.trim().toUpperCase();
         setName(name);
         setCategory(category);
         setUnitPrice(unitPrice);
@@ -103,10 +103,7 @@ public class K2703055Product {
      * @param unitPrice the new price; must be greater than zero
      */
     public void setUnitPrice(BigDecimal unitPrice) {
-        K2703055Validation.requireNonNull(unitPrice, "unitPrice", "Unit price");
-        if (unitPrice.signum() <= 0) {
-            throw new K2703055ValidationException("unitPrice", "Unit price must be greater than zero.");
-        }
+        K2703055Validation.throwIfError("unitPrice", K2703055Validation.priceError(unitPrice));
         this.unitPrice = K2703055Money.round(unitPrice);
     }
 
@@ -126,9 +123,7 @@ public class K2703055Product {
      * @param stockQuantity the new quantity; must not be negative
      */
     public void setStockQuantity(int stockQuantity) {
-        if (stockQuantity < 0) {
-            throw new K2703055ValidationException("stockQuantity", "Stock quantity cannot be negative.");
-        }
+        K2703055Validation.throwIfError("stockQuantity", K2703055Validation.stockQuantityError(stockQuantity));
         this.stockQuantity = stockQuantity;
         this.stockStatus = K2703055StockStatus.fromQuantity(stockQuantity);
     }

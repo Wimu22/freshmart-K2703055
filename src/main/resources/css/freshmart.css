@@ -28,6 +28,11 @@
     -fx-font-family: "Segoe UI";
     -fx-font-size: 14px;
     -fx-text-fill: -fm-text;
+
+    /* Replace JavaFX's default blue accents with the FreshMart palette. */
+    -fx-accent: -fm-fresh-green;
+    -fx-focus-color: -fm-fresh-green;
+    -fx-faint-focus-color: transparent;
 }
 
 .app-root {
@@ -200,8 +205,16 @@
     -fx-background-color: -fm-white;
 }
 
+.text-field:hover, .combo-box:hover, .date-picker:hover {
+    -fx-border-color: -fm-hover;
+}
+
 .text-field:focused, .combo-box:focused, .date-picker:focused {
     -fx-border-color: -fm-fresh-green;
+}
+
+.text-field.read-only:hover {
+    -fx-border-color: -fm-border;
 }
 
 .sidebar-nav {

@@ -9,6 +9,7 @@ import lk.freshmart.service.K2703055AdminAuthService;
 import lk.freshmart.service.K2703055BillingService;
 import lk.freshmart.service.K2703055CustomerService;
 import lk.freshmart.service.K2703055InventoryService;
+import lk.freshmart.service.K2703055InvoiceGenerator;
 import lk.freshmart.service.K2703055ProductSearchService;
 import lk.freshmart.strategy.K2703055PricingStrategyRegistry;
 
@@ -28,6 +29,7 @@ public class K2703055AppContext {
     private final K2703055ProductSearchService searchService;
     private final K2703055AdminAuthService adminAuthService;
     private final K2703055BillingService billingService;
+    private final K2703055InvoiceGenerator invoiceGenerator;
 
     /** The logged-in customer, or null when no customer is logged in. */
     private K2703055Customer currentCustomer;
@@ -47,6 +49,7 @@ public class K2703055AppContext {
         this.searchService = new K2703055ProductSearchService(products);
         this.adminAuthService = new K2703055AdminAuthService();
         this.billingService = new K2703055BillingService(K2703055PricingStrategyRegistry.withDefaultStrategies());
+        this.invoiceGenerator = new K2703055InvoiceGenerator(billingService);
     }
 
     /**
@@ -85,6 +88,11 @@ public class K2703055AppContext {
     /** @return the billing service (Strategy + Decorator) */
     public K2703055BillingService getBillingService() {
         return billingService;
+    }
+
+    /** @return the invoice generator */
+    public K2703055InvoiceGenerator getInvoiceGenerator() {
+        return invoiceGenerator;
     }
 
     /** @return the logged-in customer's cart */

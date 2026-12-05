@@ -767,3 +767,97 @@
     -fx-border-color: -fm-border transparent transparent transparent;
     -fx-border-width: 1 0 0 0;
 }
+
+/* ---------- Invoice (receipt style) ---------- */
+.receipt-page {
+    -fx-background-color: -fm-page-bg;
+    -fx-padding: 28 24 28 24;
+    -fx-spacing: 16;
+}
+
+.receipt {
+    -fx-background-color: -fm-white;
+    -fx-background-radius: 12;
+    -fx-border-color: -fm-border;
+    -fx-border-radius: 12;
+    -fx-padding: 28 32 28 32;
+    -fx-spacing: 18;
+}
+
+.receipt-brand {
+    -fx-text-fill: -fm-deep-green;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+}
+
+.receipt-reference {
+    -fx-text-fill: -fm-deep-green;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.receipt-section {
+    -fx-text-fill: -fm-fresh-green;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.receipt-details {
+    -fx-hgap: 24;
+    -fx-vgap: 4;
+}
+
+.receipt-value {
+    -fx-text-fill: -fm-text;
+}
+
+.receipt-divider {
+    -fx-min-height: 1;
+    -fx-pref-height: 1;
+    -fx-max-height: 1;
+    -fx-border-color: -fm-border;
+    -fx-border-style: segments(4, 4);
+    -fx-border-width: 1 0 0 0;
+}
+
+.receipt-table {
+    -fx-hgap: 14;
+    -fx-vgap: 8;
+}
+
+.receipt-th {
+    -fx-text-fill: -fm-muted;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.receipt-td {
+    -fx-text-fill: -fm-text;
+    -fx-font-size: 13px;
+}
+
+.receipt-row .label {
+    -fx-text-fill: -fm-text;
+    -fx-font-weight: bold;
+}
+
+.receipt-subrow {
+    -fx-padding: 0 0 0 12;
+}
+
+.receipt-subrow .label {
+    -fx-text-fill: -fm-muted;
+    -fx-font-size: 12px;
+}
+
+.receipt-payable {
+    -fx-background-color: #EAF6EF;
+    -fx-background-radius: 8;
+    -fx-padding: 12 14 12 14;
+}
+
+.receipt-payable .label {
+    -fx-text-fill: -fm-deep-green;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}

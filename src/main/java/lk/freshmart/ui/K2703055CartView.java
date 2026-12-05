@@ -25,6 +25,8 @@ import lk.freshmart.model.K2703055Money;
 import lk.freshmart.model.K2703055Product;
 import lk.freshmart.model.K2703055ValidationException;
 import lk.freshmart.service.K2703055BillSummary;
+import lk.freshmart.service.K2703055Invoice;
+import lk.freshmart.service.K2703055InvoiceGenerator;
 
 /**
  * Customer "Cart" screen with a live bill preview (report section 2.6).
@@ -251,7 +253,9 @@ public class K2703055CartView {
 
     /** Opens the invoice preview for the current cart. */
     private void previewInvoice() {
-        showNotice("Invoice preview is added in the next step.", false);
+        K2703055InvoiceGenerator generator = context.getInvoiceGenerator();
+        K2703055Invoice invoice = generator.generate("PREVIEW", context.getCurrentCustomer(), cart.toOrderItems());
+        new K2703055InvoiceView(invoice, generator, root.getScene().getWindow()).show();
     }
 
     private static HBox amountRow(String label, BigDecimal amount, boolean emphasised) {

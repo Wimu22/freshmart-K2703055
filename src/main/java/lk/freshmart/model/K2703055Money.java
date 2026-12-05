@@ -59,4 +59,14 @@ public final class K2703055Money {
     public static String format(BigDecimal amount) {
         return String.format("LKR %,.2f", round(amount));
     }
+
+    /**
+     * Formats a rate stored as a fraction as a percentage, e.g. 0.05 -> "5%".
+     *
+     * @param rate the rate as a fraction
+     * @return the percentage text
+     */
+    public static String formatPercent(BigDecimal rate) {
+        return rate.multiply(BigDecimal.valueOf(100)).stripTrailingZeros().toPlainString() + "%";
+    }
 }

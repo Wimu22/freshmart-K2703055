@@ -7,6 +7,7 @@ import java.util.function.Supplier;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Priority;
@@ -74,6 +75,26 @@ public class K2703055MainWindow {
         }
         navButtons.get(index).getStyleClass().add("active");
         content.getChildren().setAll(pageFactories.get(index).get());
+    }
+
+    /**
+     * Shows a small count badge on a navigation button (e.g. the cart count).
+     * A count of 0 hides the badge.
+     *
+     * @param index position of the navigation item (0 = first)
+     * @param count the number to show
+     */
+    public void setNavBadge(int index, int count) {
+        Button button = navButtons.get(index);
+        if (count <= 0) {
+            button.setGraphic(null);
+            return;
+        }
+        Label badge = new Label(String.valueOf(count));
+        badge.getStyleClass().add("nav-badge");
+        button.setGraphic(badge);
+        button.setContentDisplay(ContentDisplay.RIGHT);
+        button.setGraphicTextGap(8);
     }
 
     /**

@@ -14,9 +14,11 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import lk.freshmart.model.K2703055Cart;
 import lk.freshmart.model.K2703055Category;
 import lk.freshmart.model.K2703055Money;
 import lk.freshmart.model.K2703055Product;
+import lk.freshmart.model.K2703055ValidationException;
 import lk.freshmart.service.K2703055ProductSearchService;
 
 /**
@@ -36,6 +38,8 @@ public class K2703055ShopView {
     private static final double IMAGE_HEIGHT = 140;
 
     private final K2703055ProductSearchService search;
+    private final K2703055Cart cart;
+    private final Runnable onCartChanged;
     private final VBox root = new VBox();
     private final TextField searchField = new TextField();
     private final List<Button> chips = new ArrayList<>();
@@ -47,10 +51,13 @@ public class K2703055ShopView {
     /**
      * Builds the screen.
      *
-     * @param context shared services
+     * @param context       shared services and session (the cart)
+     * @param onCartChanged called after an item is added (updates the sidebar badge)
      */
-    public K2703055ShopView(K2703055AppContext context) {
+    public K2703055ShopView(K2703055AppContext context, Runnable onCartChanged) {
         this.search = context.getSearchService();
+        this.cart = context.getCart();
+        this.onCartChanged = onCartChanged;
         root.getStyleClass().addAll("page", "shop-page");
 
         Label title = new Label("Shop");
@@ -160,8 +167,7 @@ public class K2703055ShopView {
         add.getStyleClass().add(product.isInStock() ? "primary-button" : "secondary-button");
         add.setMaxWidth(Double.MAX_VALUE);
         add.setDisable(!product.isInStock());
-        add.setOnAction(event -> showNotice("The cart opens in the next update. "
-                + product.getName() + " is in stock and can be ordered."));
+        add.setOnAction(event -> addToCart(product));
 
         Region grow = new Region();
         VBox.setVgrow(grow, Priority.ALWAYS);
@@ -172,8 +178,21 @@ public class K2703055ShopView {
         return card;
     }
 
-    private void showNotice(String text) {
+    /** Adds one unit; the cart rejects items that are not In Stock or exceed stock. */
+    private void addToCart(K2703055Product product) {
+        try {
+            cart.add(product, 1);
+            onCartChanged.run();
+            showNotice(product.getName() + " added to your cart (" + cart.getQuantity(product.getProductId())
+                    + " in cart).", false);
+        } catch (K2703055ValidationException e) {
+            showNotice(e.getMessage(), true);
+        }
+    }
+
+    private void showNotice(String text, boolean error) {
         notice.setText(text);
+        notice.getStyleClass().setAll("label", error ? "error-banner" : "success-text");
         notice.setVisible(true);
         notice.setManaged(true);
     }

@@ -649,3 +649,121 @@
     -fx-padding: 0;
     -fx-shape: " ";
 }
+
+/* ---------- Sidebar badge ---------- */
+.nav-badge {
+    -fx-background-color: -fm-white;
+    -fx-text-fill: -fm-deep-green;
+    -fx-background-radius: 10;
+    -fx-padding: 0 7 0 7;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+/* ---------- Notices ---------- */
+.error-banner {
+    -fx-text-fill: -fm-error;
+    -fx-background-color: #FDECEA;
+    -fx-background-radius: 8;
+    -fx-padding: 8 12 8 12;
+}
+
+.info-box {
+    -fx-text-fill: -fm-deep-green;
+    -fx-background-color: -fm-page-bg;
+    -fx-border-color: -fm-border;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 10 12 10 12;
+    -fx-font-size: 12px;
+}
+
+/* ---------- Cart ---------- */
+.cart-body {
+    -fx-spacing: 20;
+}
+
+.cart-list {
+    -fx-spacing: 12;
+    -fx-padding: 2 4 16 2;
+    -fx-background-color: -fm-page-bg;
+}
+
+.cart-row {
+    -fx-padding: 12 16 12 12;
+    -fx-spacing: 16;
+}
+
+.line-total {
+    -fx-min-width: 110;
+    -fx-alignment: center-right;
+}
+
+.qty-spinner {
+    -fx-background-radius: 8;
+}
+
+.qty-spinner .text-field {
+    -fx-alignment: center;
+    -fx-background-radius: 8 0 0 8;
+    -fx-border-radius: 8 0 0 8;
+}
+
+.qty-spinner .increment-arrow-button, .qty-spinner .decrement-arrow-button {
+    -fx-background-color: -fm-page-bg;
+    -fx-border-color: -fm-border;
+}
+
+.qty-spinner .increment-arrow-button:hover, .qty-spinner .decrement-arrow-button:hover {
+    -fx-background-color: -fm-hover;
+}
+
+.qty-spinner .increment-arrow-button:hover .increment-arrow,
+.qty-spinner .decrement-arrow-button:hover .decrement-arrow {
+    -fx-background-color: -fm-white;
+}
+
+/* ---------- Bill summary ---------- */
+.bill-card {
+    -fx-min-width: 340;
+    -fx-pref-width: 340;
+    -fx-max-width: 340;
+    -fx-padding: 20;
+    -fx-spacing: 12;
+}
+
+.bill-label {
+    -fx-text-fill: -fm-text;
+}
+
+.bill-value {
+    -fx-text-fill: -fm-text;
+    -fx-font-weight: bold;
+}
+
+.bill-detail .bill-label, .bill-detail .bill-value {
+    -fx-text-fill: -fm-muted;
+    -fx-font-size: 12px;
+    -fx-font-weight: normal;
+}
+
+.bill-detail {
+    -fx-padding: 0 0 0 10;
+}
+
+.bill-total-label {
+    -fx-text-fill: -fm-deep-green;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.bill-total-value {
+    -fx-text-fill: -fm-deep-green;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.separator .line {
+    -fx-border-color: -fm-border transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}

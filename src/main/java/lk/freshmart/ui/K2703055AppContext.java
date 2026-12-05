@@ -1,13 +1,16 @@
 package lk.freshmart.ui;
 
+import lk.freshmart.model.K2703055Cart;
 import lk.freshmart.model.K2703055Customer;
 import lk.freshmart.repository.K2703055CustomerRepository;
 import lk.freshmart.repository.K2703055ProductRepository;
 import lk.freshmart.repository.K2703055SeedData;
 import lk.freshmart.service.K2703055AdminAuthService;
+import lk.freshmart.service.K2703055BillingService;
 import lk.freshmart.service.K2703055CustomerService;
 import lk.freshmart.service.K2703055InventoryService;
 import lk.freshmart.service.K2703055ProductSearchService;
+import lk.freshmart.strategy.K2703055PricingStrategyRegistry;
 
 /**
  * Holds the objects the whole application shares: the services (and the
@@ -24,9 +27,13 @@ public class K2703055AppContext {
     private final K2703055CustomerService customerService;
     private final K2703055ProductSearchService searchService;
     private final K2703055AdminAuthService adminAuthService;
+    private final K2703055BillingService billingService;
 
     /** The logged-in customer, or null when no customer is logged in. */
     private K2703055Customer currentCustomer;
+
+    /** The logged-in customer's cart; a fresh cart starts at every login. */
+    private K2703055Cart cart = new K2703055Cart();
 
     /**
      * Creates the context around existing repositories.
@@ -39,6 +46,7 @@ public class K2703055AppContext {
         this.customerService = new K2703055CustomerService(customers);
         this.searchService = new K2703055ProductSearchService(products);
         this.adminAuthService = new K2703055AdminAuthService();
+        this.billingService = new K2703055BillingService(K2703055PricingStrategyRegistry.withDefaultStrategies());
     }
 
     /**
@@ -74,17 +82,28 @@ public class K2703055AppContext {
         return adminAuthService;
     }
 
+    /** @return the billing service (Strategy + Decorator) */
+    public K2703055BillingService getBillingService() {
+        return billingService;
+    }
+
+    /** @return the logged-in customer's cart */
+    public K2703055Cart getCart() {
+        return cart;
+    }
+
     /** @return the logged-in customer, or null if none */
     public K2703055Customer getCurrentCustomer() {
         return currentCustomer;
     }
 
     /**
-     * Records which customer is logged in.
+     * Records which customer is logged in and gives them an empty cart.
      *
      * @param customer the customer, or null to log out
      */
     public void setCurrentCustomer(K2703055Customer customer) {
         this.currentCustomer = customer;
+        this.cart = new K2703055Cart();
     }
 }

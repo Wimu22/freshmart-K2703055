@@ -52,7 +52,7 @@ public class K2703055DeliveryFeeDecorator extends K2703055BillDecorator {
     public List<K2703055BillLine> getBreakdown() {
         List<K2703055BillLine> lines = wrapped.getBreakdown();
         String label = chargedCategory == null ? "Delivery fee"
-                : "Delivery fee (" + chargedCategory.getDisplayName() + " rate, highest in order)";
+                : "Delivery fee – " + chargedCategory.getDisplayName() + " (highest in order)";
         lines.add(new K2703055BillLine(K2703055BillLineType.DELIVERY_FEE, label, deliveryFee));
         return lines;
     }

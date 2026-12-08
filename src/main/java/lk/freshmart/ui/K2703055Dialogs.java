@@ -63,8 +63,24 @@ public final class K2703055Dialogs {
      * @return true if the user confirmed
      */
     public static boolean confirm(Node owner, String title, String message, String confirmText) {
+        return confirm(owner, title, message, confirmText, "Cancel");
+    }
+
+    /**
+     * Asks the user to confirm an action, with custom text on both buttons
+     * (e.g. "Cancel order" / "Keep order", where a plain "Cancel" would be confusing).
+     *
+     * @param owner       a node in the window that opens the dialog
+     * @param title       short question
+     * @param message     what will happen
+     * @param confirmText text of the confirm button
+     * @param backOutText text of the button that closes the dialog without acting
+     * @return true if the user confirmed
+     */
+    public static boolean confirm(Node owner, String title, String message, String confirmText,
+                                  String backOutText) {
         ButtonType confirmType = new ButtonType(confirmText, ButtonBar.ButtonData.OK_DONE);
-        ButtonType cancelType = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
+        ButtonType cancelType = new ButtonType(backOutText, ButtonBar.ButtonData.CANCEL_CLOSE);
         Alert alert = new Alert(Alert.AlertType.NONE, message, confirmType, cancelType);
         alert.setTitle(title);
         alert.setHeaderText(title);

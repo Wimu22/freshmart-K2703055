@@ -25,8 +25,7 @@ public final class K2703055AdminArea {
 
         window.addPage("Products", () -> new K2703055AdminProductsView(context).getRoot());
         window.addPage("Inventory", () -> new K2703055InventoryView(context).getRoot());
-        window.addPage("Orders", () -> K2703055ComingSoonView.create("Orders",
-                "Move orders through Placed, Confirmed, Out for Delivery and Delivered."));
+        window.addPage("Orders", () -> new K2703055AdminOrdersView(context).getRoot());
         window.selectPage(0);
         return window.getRoot();
     }

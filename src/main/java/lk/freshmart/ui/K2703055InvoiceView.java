@@ -88,7 +88,8 @@ public class K2703055InvoiceView {
     private HBox header() {
         Label brand = new Label("FreshMart");
         brand.getStyleClass().add("receipt-brand");
-        Label tagline = new Label("Grocery Delivery · Invoice");
+        Label tagline = new Label(invoice.hasDelivery() ? "Grocery Delivery · Invoice"
+                : "Grocery Delivery · Invoice preview");
         tagline.getStyleClass().add("muted-text");
         VBox left = new VBox(2, brand, tagline);
 
@@ -113,6 +114,10 @@ public class K2703055InvoiceView {
         addDetail(grid, 2, "Contact", invoice.getCustomerContact());
         addDetail(grid, 3, "Email", invoice.getCustomerEmail());
         addDetail(grid, 4, "Delivery address", invoice.getCustomerAddress());
+        if (invoice.hasDelivery()) {
+            String date = invoice.getDeliveryDate().format(K2703055InvoiceGenerator.DELIVERY_DATE_FORMAT);
+            addDetail(grid, 5, "Delivery", date + " · " + invoice.getTimeSlot().getLabel());
+        }
         return new VBox(8, title, grid);
     }
 

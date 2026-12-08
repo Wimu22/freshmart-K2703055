@@ -4,12 +4,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
@@ -32,6 +34,7 @@ public class K2703055MainWindow {
     private final List<Button> navButtons = new ArrayList<>();
     private final List<Supplier<Node>> pageFactories = new ArrayList<>();
     private final Label userLabel = new Label();
+    private final StackPane brandAction = new StackPane();
 
     /**
      * Creates the layout.
@@ -78,6 +81,26 @@ public class K2703055MainWindow {
     }
 
     /**
+     * Shows a page that is not in the sidebar (e.g. Checkout, opened from the
+     * Cart). The sidebar selection stays as it is.
+     *
+     * @param page the page to show
+     */
+    public void showContent(Node page) {
+        content.getChildren().setAll(page);
+    }
+
+    /**
+     * Puts a small control next to the brand at the top of the sidebar
+     * (the customer's notification bell).
+     *
+     * @param action the control to show
+     */
+    public void setSidebarAction(Node action) {
+        brandAction.getChildren().setAll(action);
+    }
+
+    /**
      * Shows a small count badge on a navigation button (e.g. the cart count).
      * A count of 0 hides the badge.
      *
@@ -121,6 +144,10 @@ public class K2703055MainWindow {
         brand.getStyleClass().add("sidebar-brand");
         Label area = new Label(areaName);
         area.getStyleClass().add("sidebar-tagline");
+        Region brandSpacer = new Region();
+        HBox.setHgrow(brandSpacer, Priority.ALWAYS);
+        HBox brandRow = new HBox(new VBox(brand, area), brandSpacer, brandAction);
+        brandRow.setAlignment(Pos.TOP_LEFT);
 
         navBox.getStyleClass().add("sidebar-nav");
 
@@ -139,7 +166,7 @@ public class K2703055MainWindow {
         Label footer = new Label("K2703055 · CI6115");
         footer.getStyleClass().add("sidebar-footer");
 
-        VBox sidebar = new VBox(brand, area, navBox, spacer, this.userLabel, logout, footer);
+        VBox sidebar = new VBox(brandRow, navBox, spacer, this.userLabel, logout, footer);
         sidebar.getStyleClass().add("sidebar");
         return sidebar;
     }

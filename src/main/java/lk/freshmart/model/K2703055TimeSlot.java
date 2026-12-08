@@ -55,7 +55,16 @@ public enum K2703055TimeSlot {
      * @return the label shown on time-slot buttons and invoices
      */
     public String getLabel() {
-        return displayName + " (" + hourText(start) + " – " + hourText(end) + ")";
+        return displayName + " (" + getHoursText() + ")";
+    }
+
+    /**
+     * Returns just the hours, e.g. "8am – 12pm".
+     *
+     * @return the slot's hours
+     */
+    public String getHoursText() {
+        return hourText(start) + " – " + hourText(end);
     }
 
     /** Formats a whole hour as 8am / 12pm / 4pm. */

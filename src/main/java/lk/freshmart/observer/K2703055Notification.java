@@ -12,6 +12,7 @@ import lk.freshmart.state.K2703055OrderStatus;
  */
 public class K2703055Notification {
 
+    private final String customerNic;
     private final String orderId;
     private final K2703055OrderStatus status;
     private final String message;
@@ -21,17 +22,24 @@ public class K2703055Notification {
     /**
      * Creates an unread notification.
      *
+     * @param customerNic the NIC of the customer it is for
      * @param orderId   the order it is about
      * @param status    the order's new status
      * @param message   the text shown to the customer
      * @param createdAt when the change happened
      */
-    public K2703055Notification(String orderId, K2703055OrderStatus status, String message,
-                                LocalDateTime createdAt) {
+    public K2703055Notification(String customerNic, String orderId, K2703055OrderStatus status,
+                                String message, LocalDateTime createdAt) {
+        this.customerNic = customerNic;
         this.orderId = orderId;
         this.status = status;
         this.message = message;
         this.createdAt = createdAt;
+    }
+
+    /** @return the NIC of the customer this notification is for */
+    public String getCustomerNic() {
+        return customerNic;
     }
 
     /** @return the order ID */

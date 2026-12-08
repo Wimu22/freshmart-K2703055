@@ -1,14 +1,11 @@
 package lk.freshmart.ui;
 
-import java.math.BigDecimal;
-
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.control.Separator;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.layout.HBox;
@@ -16,9 +13,6 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import lk.freshmart.decorator.K2703055BillLine;
-import lk.freshmart.decorator.K2703055BillLineType;
-import lk.freshmart.decorator.K2703055DiscountDecorator;
 import lk.freshmart.model.K2703055Cart;
 import lk.freshmart.model.K2703055CartItem;
 import lk.freshmart.model.K2703055Money;
@@ -35,8 +29,9 @@ import lk.freshmart.service.K2703055InvoiceGenerator;
  * price, a quantity spinner limited to the units in stock, line total and a
  * Remove button). The right side shows the bill from
  * {@code K2703055BillingService}: product total, discount, delivery fee, tax
- * and final payable. Every change to the cart recalculates the bill
- * immediately.</p>
+ * and final payable (drawn by {@link K2703055BillPanel}). Every change to
+ * the cart recalculates the bill immediately. "Proceed to checkout" opens
+ * the Checkout page.</p>
  */
 public class K2703055CartView {
 
@@ -44,6 +39,7 @@ public class K2703055CartView {
     private final K2703055Cart cart;
     private final Runnable onCartChanged;
     private final Runnable goToShop;
+    private final Runnable goToCheckout;
 
     private final StackPane root = new StackPane();
     private final VBox itemList = new VBox();
@@ -57,12 +53,15 @@ public class K2703055CartView {
      * @param context       shared services and session
      * @param onCartChanged called whenever the cart changes (updates the sidebar badge)
      * @param goToShop      opens the Shop page (used by the empty-cart button)
+     * @param goToCheckout  opens the Checkout page
      */
-    public K2703055CartView(K2703055AppContext context, Runnable onCartChanged, Runnable goToShop) {
+    public K2703055CartView(K2703055AppContext context, Runnable onCartChanged, Runnable goToShop,
+                            Runnable goToCheckout) {
         this.context = context;
         this.cart = context.getCart();
         this.onCartChanged = onCartChanged;
         this.goToShop = goToShop;
+        this.goToCheckout = goToCheckout;
         onCartChanged.run(); // make sure the sidebar badge matches the cart
         refresh();
     }
@@ -221,32 +220,19 @@ public class K2703055CartView {
         Label title = new Label("Bill summary");
         title.getStyleClass().add("section-title");
 
-        VBox rows = new VBox(8,
-                amountRow("Product total", bill.getProductTotal(), false),
-                amountRow("Discount", bill.getDiscount().negate(), false),
-                detailLines(bill, K2703055BillLineType.DISCOUNT),
-                discountHint(bill),
-                amountRow("Delivery fee", bill.getDeliveryFee(), false),
-                detailLines(bill, K2703055BillLineType.DELIVERY_FEE),
-                amountRow("Tax", bill.getTax(), false),
-                detailLines(bill, K2703055BillLineType.TAX));
-
-        HBox total = amountRow("Final payable", bill.getFinalPayable(), true);
-
         Button checkout = new Button("Proceed to checkout");
         checkout.getStyleClass().add("primary-button");
         checkout.setMaxWidth(Double.MAX_VALUE);
-        checkout.setOnAction(event -> showNotice(
-                "Checkout (delivery date and time slot) is coming tomorrow.", false));
+        checkout.setOnAction(event -> goToCheckout.run());
 
         Button invoice = new Button("Preview invoice");
         invoice.getStyleClass().add("secondary-button");
         invoice.setMaxWidth(Double.MAX_VALUE);
         invoice.setOnAction(event -> previewInvoice());
 
-        summaryCard.getChildren().setAll(title, rows, new Separator(), total);
+        summaryCard.getChildren().setAll(title, K2703055BillPanel.create(bill));
         if (!bill.meetsMinimumOrderValue()) {
-            summaryCard.getChildren().add(minimumNotice(bill));
+            summaryCard.getChildren().add(K2703055BillPanel.minimumNotice(bill));
         }
         summaryCard.getChildren().addAll(checkout, invoice);
     }
@@ -256,68 +242,6 @@ public class K2703055CartView {
         K2703055InvoiceGenerator generator = context.getInvoiceGenerator();
         K2703055Invoice invoice = generator.generate("PREVIEW", context.getCurrentCustomer(), cart.toOrderItems());
         new K2703055InvoiceView(invoice, generator, root.getScene().getWindow()).show();
-    }
-
-    private static HBox amountRow(String label, BigDecimal amount, boolean emphasised) {
-        Label name = new Label(label);
-        Label value = new Label(signedMoney(amount));
-        name.getStyleClass().add(emphasised ? "bill-total-label" : "bill-label");
-        value.getStyleClass().add(emphasised ? "bill-total-value" : "bill-value");
-        // The label takes the free space and wraps; the amount is never cut off.
-        name.setWrapText(true);
-        name.setMaxWidth(Double.MAX_VALUE);
-        HBox.setHgrow(name, Priority.ALWAYS);
-        value.setMinWidth(Region.USE_PREF_SIZE);
-        HBox row = new HBox(12, name, value);
-        row.setAlignment(Pos.BASELINE_LEFT);
-        return row;
-    }
-
-    /** Small grey lines under a heading, e.g. "Discount – Dairy (8%)". */
-    private static VBox detailLines(K2703055BillSummary bill, K2703055BillLineType type) {
-        VBox box = new VBox(2);
-        for (K2703055BillLine line : bill.getBreakdown()) {
-            boolean show = line.getType() == type && line.getAmount().signum() != 0;
-            if (show) {
-                HBox row = amountRow(line.getLabel(), line.getAmount(), false);
-                row.getStyleClass().add("bill-detail");
-                box.getChildren().add(row);
-            }
-        }
-        box.setManaged(!box.getChildren().isEmpty());
-        box.setVisible(!box.getChildren().isEmpty());
-        return box;
-    }
-
-    private static Label discountHint(K2703055BillSummary bill) {
-        Label hint = new Label();
-        hint.getStyleClass().add("hint-text");
-        hint.setWrapText(true);
-        String threshold = K2703055Money.format(K2703055DiscountDecorator.DISCOUNT_THRESHOLD);
-        if (bill.isDiscountApplied()) {
-            hint.setText("Category discounts applied (product total above " + threshold + ").");
-        } else {
-            // The total must be strictly above the threshold, so one cent more is needed.
-            BigDecimal toGo = K2703055DiscountDecorator.DISCOUNT_THRESHOLD.add(new BigDecimal("0.01"))
-                    .subtract(bill.getProductTotal());
-            hint.setText("Spend over " + threshold + " to get category discounts ("
-                    + K2703055Money.format(toGo) + " more).");
-        }
-        return hint;
-    }
-
-    private static Label minimumNotice(K2703055BillSummary bill) {
-        Label notice = new Label("Minimum order for these categories is "
-                + K2703055Money.format(bill.getMinimumOrderValue()) + ". Add "
-                + K2703055Money.format(bill.getAmountBelowMinimum()) + " more to check out.");
-        notice.getStyleClass().add("info-box");
-        notice.setWrapText(true);
-        notice.setMinHeight(Region.USE_PREF_SIZE);
-        return notice;
-    }
-
-    private static String signedMoney(BigDecimal amount) {
-        return amount.signum() < 0 ? "- " + K2703055Money.format(amount.negate()) : K2703055Money.format(amount);
     }
 
     private void showNotice(String text, boolean error) {

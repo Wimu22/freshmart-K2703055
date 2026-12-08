@@ -45,9 +45,10 @@ public class K2703055CustomerNotificationObserver implements K2703055OrderObserv
     @Override
     public void onStatusChanged(K2703055Order order, K2703055OrderStatus oldStatus,
                                 K2703055OrderStatus newStatus) {
-        K2703055Notification notification = new K2703055Notification(order.getOrderId(), newStatus,
+        String nic = order.getCustomer().getNic();
+        K2703055Notification notification = new K2703055Notification(nic, order.getOrderId(), newStatus,
                 messageFor(order, newStatus), LocalDateTime.now(clock));
-        notificationsByNic.computeIfAbsent(order.getCustomer().getNic(), nic -> new ArrayList<>())
+        notificationsByNic.computeIfAbsent(nic, key -> new ArrayList<>())
                 .add(0, notification); // newest first
         for (Consumer<K2703055Notification> listener : new ArrayList<>(listeners)) {
             listener.accept(notification);

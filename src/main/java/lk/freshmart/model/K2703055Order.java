@@ -3,11 +3,13 @@ package lk.freshmart.model;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+import lk.freshmart.observer.K2703055OrderObserver;
 import lk.freshmart.state.K2703055OrderState;
 import lk.freshmart.state.K2703055OrderStatus;
 
@@ -19,6 +21,11 @@ import lk.freshmart.state.K2703055OrderStatus;
  * ({@link #confirm()}, {@link #dispatch()}, {@link #deliver()},
  * {@link #cancel()}). The state decides whether the change is allowed and
  * returns the next state; the order never checks its status with if/else.</p>
+ *
+ * <p><b>OBSERVER pattern – the "Subject" role.</b> Observers are attached
+ * with {@link #attach}. The order notifies all of them automatically when it
+ * is placed and on every later status change, so callers never send
+ * notifications themselves.</p>
  *
  * <p>Stock (assumption 10): {@link #place()} takes the ordered units out of
  * stock and {@link #cancel()} puts them back.</p>
@@ -44,6 +51,9 @@ public class K2703055Order {
      */
     private final Map<K2703055OrderStatus, LocalDateTime> statusTimes =
             new EnumMap<>(K2703055OrderStatus.class);
+
+    /** Everyone who wants to hear about status changes (Observer pattern). */
+    private final List<K2703055OrderObserver> observers = new ArrayList<>();
 
     /** True once {@link #place()} has taken the units out of stock. */
     private boolean stockReserved;
@@ -74,9 +84,9 @@ public class K2703055Order {
     }
 
     /**
-     * Places the order: takes every ordered unit out of stock (assumption 10).
-     * Called once, by the order service, right after the builder created the
-     * order.
+     * Places the order: takes every ordered unit out of stock (assumption 10)
+     * and notifies the observers that the order was placed. Called once, by
+     * the order service, right after the builder created the order.
      *
      * @throws IllegalStateException if the order was already placed
      */
@@ -88,6 +98,34 @@ public class K2703055Order {
             item.getProduct().reduceStock(item.getQuantity());
         }
         stockReserved = true;
+        notifyObservers(null, state.getStatus());
+    }
+
+    /**
+     * Adds an observer that will be told about every status change.
+     *
+     * @param observer the observer to add (ignored if already attached)
+     */
+    public void attach(K2703055OrderObserver observer) {
+        if (observer != null && !observers.contains(observer)) {
+            observers.add(observer);
+        }
+    }
+
+    /**
+     * Removes an observer; it is no longer told about changes.
+     *
+     * @param observer the observer to remove
+     */
+    public void detach(K2703055OrderObserver observer) {
+        observers.remove(observer);
+    }
+
+    /** Tells every attached observer about a status change. */
+    private void notifyObservers(K2703055OrderStatus oldStatus, K2703055OrderStatus newStatus) {
+        for (K2703055OrderObserver observer : new ArrayList<>(observers)) {
+            observer.onStatusChanged(this, oldStatus, newStatus);
+        }
     }
 
     /**
@@ -129,10 +167,12 @@ public class K2703055Order {
         changeState(next);
     }
 
-    /** Switches to the next state and records when it happened. */
+    /** Switches to the next state, records when it happened and notifies the observers. */
     private void changeState(K2703055OrderState next) {
+        K2703055OrderStatus oldStatus = state.getStatus();
         state = next;
         statusTimes.put(next.getStatus(), LocalDateTime.now(clock));
+        notifyObservers(oldStatus, next.getStatus());
     }
 
     /** Puts every ordered unit back into stock, if it was taken out. */

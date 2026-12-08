@@ -10,11 +10,16 @@ import java.math.BigDecimal;
  * price the customer actually paid, even if an administrator later changes
  * the product's price or name. The class is immutable.</p>
  *
+ * <p>The line also keeps a link to the live product. It is only used to put
+ * the units back into stock if the order is cancelled (assumption 10); the
+ * invoice always uses the snapshot values.</p>
+ *
  * <p>Stock checks (In Stock, enough units) are NOT done here; they are order
  * rules and are checked by the order builder.</p>
  */
 public final class K2703055OrderItem {
 
+    private final K2703055Product product;
     private final String productId;
     private final String productName;
     private final K2703055Category category;
@@ -33,11 +38,22 @@ public final class K2703055OrderItem {
         if (quantity < 1) {
             throw new K2703055ValidationException("quantity", "Quantity must be at least 1.");
         }
+        this.product = product;
         this.productId = product.getProductId();
         this.productName = product.getName();
         this.category = product.getCategory();
         this.unitPrice = product.getUnitPrice();
         this.quantity = quantity;
+    }
+
+    /**
+     * Returns the live product (current stock), used to reserve and restore
+     * stock. Use the getters below for the prices shown on invoices.
+     *
+     * @return the product
+     */
+    public K2703055Product getProduct() {
+        return product;
     }
 
     /**

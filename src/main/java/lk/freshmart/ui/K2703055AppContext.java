@@ -1,8 +1,11 @@
 package lk.freshmart.ui;
 
+import java.time.Clock;
+
 import lk.freshmart.model.K2703055Cart;
 import lk.freshmart.model.K2703055Customer;
 import lk.freshmart.repository.K2703055CustomerRepository;
+import lk.freshmart.repository.K2703055OrderRepository;
 import lk.freshmart.repository.K2703055ProductRepository;
 import lk.freshmart.repository.K2703055SeedData;
 import lk.freshmart.service.K2703055AdminAuthService;
@@ -10,6 +13,7 @@ import lk.freshmart.service.K2703055BillingService;
 import lk.freshmart.service.K2703055CustomerService;
 import lk.freshmart.service.K2703055InventoryService;
 import lk.freshmart.service.K2703055InvoiceGenerator;
+import lk.freshmart.service.K2703055OrderService;
 import lk.freshmart.service.K2703055ProductSearchService;
 import lk.freshmart.strategy.K2703055PricingStrategyRegistry;
 
@@ -30,6 +34,7 @@ public class K2703055AppContext {
     private final K2703055AdminAuthService adminAuthService;
     private final K2703055BillingService billingService;
     private final K2703055InvoiceGenerator invoiceGenerator;
+    private final K2703055OrderService orderService;
 
     /** The logged-in customer, or null when no customer is logged in. */
     private K2703055Customer currentCustomer;
@@ -50,6 +55,8 @@ public class K2703055AppContext {
         this.adminAuthService = new K2703055AdminAuthService();
         this.billingService = new K2703055BillingService(K2703055PricingStrategyRegistry.withDefaultStrategies());
         this.invoiceGenerator = new K2703055InvoiceGenerator(billingService);
+        this.orderService = new K2703055OrderService(new K2703055OrderRepository(), billingService,
+                invoiceGenerator, Clock.systemDefaultZone());
     }
 
     /**
@@ -93,6 +100,11 @@ public class K2703055AppContext {
     /** @return the invoice generator */
     public K2703055InvoiceGenerator getInvoiceGenerator() {
         return invoiceGenerator;
+    }
+
+    /** @return the order service (Builder + State + Observer) */
+    public K2703055OrderService getOrderService() {
+        return orderService;
     }
 
     /** @return the logged-in customer's cart */

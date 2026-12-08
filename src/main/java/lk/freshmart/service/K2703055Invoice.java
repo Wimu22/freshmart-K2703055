@@ -1,10 +1,12 @@
 package lk.freshmart.service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
 import lk.freshmart.model.K2703055Customer;
 import lk.freshmart.model.K2703055OrderItem;
+import lk.freshmart.model.K2703055TimeSlot;
 
 /**
  * A finished invoice: everything the brief says an invoice must show.
@@ -15,6 +17,9 @@ import lk.freshmart.model.K2703055OrderItem;
  *   <li>product total, discounts, delivery fee, tax and final payable
  *       (in {@link K2703055BillSummary}).</li>
  * </ul>
+ *
+ * <p>Invoices for placed orders also show the delivery date and time slot;
+ * a cart preview has none.</p>
  *
  * <p>The customer details are copied when the invoice is created, so a later
  * change of address does not change an old invoice. Immutable.</p>
@@ -30,6 +35,8 @@ public final class K2703055Invoice {
     private final String customerEmail;
     private final List<K2703055OrderItem> items;
     private final K2703055BillSummary bill;
+    private final LocalDate deliveryDate;
+    private final K2703055TimeSlot timeSlot;
 
     /**
      * Creates an invoice. Normally only {@link K2703055InvoiceGenerator} does this.
@@ -42,6 +49,23 @@ public final class K2703055Invoice {
      */
     public K2703055Invoice(String reference, LocalDateTime issuedAt, K2703055Customer customer,
                            List<K2703055OrderItem> items, K2703055BillSummary bill) {
+        this(reference, issuedAt, customer, items, bill, null, null);
+    }
+
+    /**
+     * Creates an invoice for a placed order, with its delivery details.
+     *
+     * @param reference    the order ID
+     * @param issuedAt     when the order was placed
+     * @param customer     the customer being billed (details are copied)
+     * @param items        the items billed
+     * @param bill         the calculated bill
+     * @param deliveryDate the delivery date, or null
+     * @param timeSlot     the delivery time slot, or null
+     */
+    public K2703055Invoice(String reference, LocalDateTime issuedAt, K2703055Customer customer,
+                           List<K2703055OrderItem> items, K2703055BillSummary bill,
+                           LocalDate deliveryDate, K2703055TimeSlot timeSlot) {
         this.reference = reference;
         this.issuedAt = issuedAt;
         this.customerNic = customer.getNic();
@@ -51,6 +75,8 @@ public final class K2703055Invoice {
         this.customerEmail = customer.getEmail();
         this.items = List.copyOf(items);
         this.bill = bill;
+        this.deliveryDate = deliveryDate;
+        this.timeSlot = timeSlot;
     }
 
     /** @return the invoice or order reference */
@@ -96,5 +122,20 @@ public final class K2703055Invoice {
     /** @return the bill amounts and lines */
     public K2703055BillSummary getBill() {
         return bill;
+    }
+
+    /** @return the delivery date, or null for a cart preview */
+    public LocalDate getDeliveryDate() {
+        return deliveryDate;
+    }
+
+    /** @return the delivery time slot, or null for a cart preview */
+    public K2703055TimeSlot getTimeSlot() {
+        return timeSlot;
+    }
+
+    /** @return true if delivery details are present (invoice of a placed order) */
+    public boolean hasDelivery() {
+        return deliveryDate != null && timeSlot != null;
     }
 }

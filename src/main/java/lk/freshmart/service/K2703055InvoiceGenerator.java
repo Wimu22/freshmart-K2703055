@@ -8,6 +8,7 @@ import java.util.List;
 import lk.freshmart.decorator.K2703055BillLine;
 import lk.freshmart.model.K2703055Customer;
 import lk.freshmart.model.K2703055Money;
+import lk.freshmart.model.K2703055Order;
 import lk.freshmart.model.K2703055OrderItem;
 
 /**
@@ -23,6 +24,9 @@ public class K2703055InvoiceGenerator {
 
     /** Date format shown on invoices, e.g. "05 Dec 2026, 14:30". */
     public static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm");
+
+    /** Date format for delivery dates, e.g. "Thu, 10 Dec 2026". */
+    public static final DateTimeFormatter DELIVERY_DATE_FORMAT = DateTimeFormatter.ofPattern("EEE, dd MMM yyyy");
 
     private static final int WIDTH = 78;
 
@@ -58,6 +62,19 @@ public class K2703055InvoiceGenerator {
     }
 
     /**
+     * Creates the invoice for a placed order (with its delivery details).
+     * The bill uses the prices frozen when the order was placed.
+     *
+     * @param order the placed order
+     * @return the invoice
+     */
+    public K2703055Invoice generate(K2703055Order order) {
+        K2703055BillSummary bill = billing.calculate(order.getItems());
+        return new K2703055Invoice(order.getOrderId(), order.getPlacedAt(), order.getCustomer(),
+                order.getItems(), bill, order.getDeliveryDate(), order.getTimeSlot());
+    }
+
+    /**
      * Formats an invoice as a plain-text receipt.
      *
      * @param invoice the invoice
@@ -75,6 +92,10 @@ public class K2703055InvoiceGenerator {
         text.append("Contact  : ").append(invoice.getCustomerContact()).append("\n");
         text.append("Email    : ").append(invoice.getCustomerEmail()).append("\n");
         text.append("Address  : ").append(invoice.getCustomerAddress()).append("\n");
+        if (invoice.hasDelivery()) {
+            text.append("Delivery : ").append(invoice.getDeliveryDate().format(DELIVERY_DATE_FORMAT))
+                    .append(", ").append(invoice.getTimeSlot().getLabel()).append("\n");
+        }
         text.append(rule);
         text.append(String.format("%-8s %-24s %-12s %13s %4s %13s%n",
                 "ID", "Product", "Category", "Unit price", "Qty", "Line total"));

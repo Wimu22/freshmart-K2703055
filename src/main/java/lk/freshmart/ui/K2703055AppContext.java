@@ -11,6 +11,8 @@ import lk.freshmart.repository.K2703055SeedData;
 import lk.freshmart.service.K2703055AdminAuthService;
 import lk.freshmart.service.K2703055BillingService;
 import lk.freshmart.service.K2703055CustomerService;
+import lk.freshmart.service.K2703055DemoClock;
+import lk.freshmart.service.K2703055DemoOrders;
 import lk.freshmart.service.K2703055InventoryService;
 import lk.freshmart.service.K2703055InvoiceGenerator;
 import lk.freshmart.service.K2703055OrderService;
@@ -47,8 +49,10 @@ public class K2703055AppContext {
      *
      * @param products  the product store
      * @param customers the customer store
+     * @param clock     the clock that gives "today" and the time of each status change
      */
-    public K2703055AppContext(K2703055ProductRepository products, K2703055CustomerRepository customers) {
+    public K2703055AppContext(K2703055ProductRepository products, K2703055CustomerRepository customers,
+                              Clock clock) {
         this.inventoryService = new K2703055InventoryService(products);
         this.customerService = new K2703055CustomerService(customers);
         this.searchService = new K2703055ProductSearchService(products);
@@ -56,11 +60,12 @@ public class K2703055AppContext {
         this.billingService = new K2703055BillingService(K2703055PricingStrategyRegistry.withDefaultStrategies());
         this.invoiceGenerator = new K2703055InvoiceGenerator(billingService);
         this.orderService = new K2703055OrderService(new K2703055OrderRepository(), billingService,
-                invoiceGenerator, Clock.systemDefaultZone());
+                invoiceGenerator, clock);
     }
 
     /**
-     * Creates a context filled with the demo products and customer.
+     * Creates a context filled with the demo products, the demo customer and
+     * their four demo orders (see {@link K2703055DemoOrders}).
      *
      * @return a ready-to-use context
      */
@@ -69,7 +74,11 @@ public class K2703055AppContext {
         K2703055CustomerRepository customers = new K2703055CustomerRepository();
         K2703055SeedData.loadProducts(products);
         K2703055SeedData.loadCustomers(customers);
-        return new K2703055AppContext(products, customers);
+
+        K2703055DemoClock clock = new K2703055DemoClock(Clock.systemDefaultZone());
+        K2703055AppContext context = new K2703055AppContext(products, customers, clock);
+        K2703055DemoOrders.load(context.getOrderService(), products, customers, clock);
+        return context;
     }
 
     /** @return the inventory (admin) service */

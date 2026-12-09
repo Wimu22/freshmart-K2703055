@@ -15,6 +15,9 @@ import lk.freshmart.model.K2703055Product;
  */
 public final class K2703055SeedData {
 
+    /** NIC of the demo customer; customers log in with their NIC (assumption 12). */
+    public static final String DEMO_CUSTOMER_NIC = "200012345678";
+
     private K2703055SeedData() {
         // Utility class: not meant to be instantiated.
     }
@@ -52,7 +55,7 @@ public final class K2703055SeedData {
      * @param customers the repository to fill
      */
     public static void loadCustomers(K2703055CustomerRepository customers) {
-        customers.add(new K2703055Customer("200012345678", "Nimal Perera", "0771234567",
+        customers.add(new K2703055Customer(DEMO_CUSTOMER_NIC, "Nimal Perera", "0771234567",
                 "No. 12, Temple Road, Nugegoda", "nimal.perera@example.com"));
     }
 

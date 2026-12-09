@@ -1,0 +1,73 @@
+@startuml pattern-decorator
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1B4332
+  ArrowColor #1B4332
+}
+skinparam note {
+  BackgroundColor #FFF4DD
+  BorderColor #B7791F
+}
+
+title Decorator pattern – the final bill built in layers (steps 1 to 5)
+
+interface K2703055Bill <<component>> {
+  + getAmount() : BigDecimal
+  + getBreakdown() : List<K2703055BillLine>
+  + getItems() : List<K2703055OrderItem>
+  + getProductValueByCategory() : Map<K2703055Category, BigDecimal>
+}
+
+class K2703055ProductTotalBill <<concrete component>> {
+  - items : List<K2703055OrderItem>
+  - productTotal : BigDecimal
+  + getAmount() : BigDecimal
+}
+
+abstract class K2703055BillDecorator <<decorator>> {
+  # wrapped : K2703055Bill
+  # pricing : K2703055PricingStrategyRegistry
+  + getAmount() : BigDecimal
+  + getBreakdown() : List<K2703055BillLine>
+}
+
+class K2703055DiscountDecorator {
+  + {static} DISCOUNT_THRESHOLD : BigDecimal = 10000.00
+  - totalDiscount : BigDecimal
+  + getAmount() : BigDecimal
+}
+
+class K2703055DeliveryFeeDecorator {
+  - deliveryFee : BigDecimal
+  + getAmount() : BigDecimal
+}
+
+class K2703055TaxDecorator {
+  - totalTax : BigDecimal
+  + getAmount() : BigDecimal
+}
+
+class K2703055BillingService <<client>> {
+  + calculate(items) : K2703055BillSummary
+}
+
+K2703055ProductTotalBill ..|> K2703055Bill
+K2703055BillDecorator ..|> K2703055Bill
+K2703055BillDecorator "1" o--> "1" K2703055Bill : wrapped
+K2703055DiscountDecorator --|> K2703055BillDecorator
+K2703055DeliveryFeeDecorator --|> K2703055BillDecorator
+K2703055TaxDecorator --|> K2703055BillDecorator
+K2703055BillingService ..> K2703055Bill : builds the layers
+
+note bottom of K2703055BillingService
+  bill = new K2703055ProductTotalBill(items);        // 1 product total
+  bill = new K2703055DiscountDecorator(bill, ...);    // 2 discount if total > 10,000
+  bill = new K2703055DeliveryFeeDecorator(bill, ...); // 3 delivery fee
+  bill = new K2703055TaxDecorator(bill, ...);         // 4 tax per category
+  bill.getAmount();                                   // 5 final payable
+end note
+@enduml

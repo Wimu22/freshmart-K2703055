@@ -1,0 +1,68 @@
+@startuml pattern-strategy
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1B4332
+  ArrowColor #1B4332
+}
+skinparam note {
+  BackgroundColor #FFF4DD
+  BorderColor #B7791F
+}
+
+title Strategy pattern – one pricing strategy per category (Table 1)
+
+interface K2703055PricingStrategy <<strategy>> {
+  + getCategory() : K2703055Category
+  + getDeliveryFee() : BigDecimal
+  + getMinimumOrderValue() : BigDecimal
+  + getDiscountRate() : BigDecimal
+  + getTaxRate() : BigDecimal
+}
+
+class K2703055VegetablesPricingStrategy {
+  fee 300 | min 2,000 | discount 5% | tax 5%
+}
+class K2703055FruitsPricingStrategy {
+  fee 350 | min 2,500 | discount 5% | tax 5%
+}
+class K2703055DairyPricingStrategy {
+  fee 400 | min 3,000 | discount 8% | tax 8%
+}
+class K2703055HouseholdPricingStrategy {
+  fee 500 | min 4,000 | discount 10% | tax 10%
+}
+
+class K2703055PricingStrategyRegistry <<context>> {
+  - strategies : EnumMap<K2703055Category, K2703055PricingStrategy>
+  + {static} withDefaultStrategies() : K2703055PricingStrategyRegistry
+  + register(strategy : K2703055PricingStrategy)
+  + getStrategy(category : K2703055Category) : K2703055PricingStrategy
+}
+
+class K2703055BillingService <<client>> {
+  + calculate(items) : K2703055BillSummary
+  + getMinimumOrderValue(items) : BigDecimal
+}
+
+abstract class K2703055BillDecorator <<client>> {
+  # pricing : K2703055PricingStrategyRegistry
+}
+
+K2703055VegetablesPricingStrategy ..|> K2703055PricingStrategy
+K2703055FruitsPricingStrategy ..|> K2703055PricingStrategy
+K2703055DairyPricingStrategy ..|> K2703055PricingStrategy
+K2703055HouseholdPricingStrategy ..|> K2703055PricingStrategy
+K2703055PricingStrategyRegistry "1" o-- "1..*" K2703055PricingStrategy : strategies
+K2703055BillingService "1" --> "1" K2703055PricingStrategyRegistry
+K2703055BillDecorator "*" --> "1" K2703055PricingStrategyRegistry
+
+note bottom of K2703055PricingStrategyRegistry
+  Billing code only asks getStrategy(category).
+  A new category or a new rate = a new or changed
+  strategy class registered here; no billing code changes.
+end note
+@enduml

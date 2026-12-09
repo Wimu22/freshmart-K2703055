@@ -1,0 +1,87 @@
+@startuml pattern-state
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1B4332
+  ArrowColor #1B4332
+}
+skinparam note {
+  BackgroundColor #FFF4DD
+  BorderColor #B7791F
+}
+
+title State pattern – the order lifecycle
+
+class K2703055Order <<context>> {
+  - state : K2703055OrderState
+  + confirm()
+  + dispatch()
+  + deliver()
+  + cancel()
+  - changeState(next : K2703055OrderState)
+  + getState() : K2703055OrderState
+}
+
+interface K2703055OrderState <<state>> {
+  + confirm() : K2703055OrderState
+  + dispatch() : K2703055OrderState
+  + deliver() : K2703055OrderState
+  + cancel() : K2703055OrderState
+  + getStatus() : K2703055OrderStatus
+  + canConfirm() : boolean
+  + canDispatch() : boolean
+  + canDeliver() : boolean
+  + canCancel() : boolean
+}
+
+class K2703055PlacedState {
+  confirm -> Confirmed
+  cancel -> Cancelled
+}
+class K2703055ConfirmedState {
+  dispatch -> Out for Delivery
+  cancel -> Cancelled
+}
+class K2703055OutForDeliveryState {
+  deliver -> Delivered
+  cancel: REJECTED
+}
+class K2703055DeliveredState {
+  final: every action rejected
+}
+class K2703055CancelledState {
+  final: every action rejected
+}
+
+class K2703055OrderTransitionException {
+  + K2703055OrderTransitionException(message : String)
+}
+
+enum K2703055OrderStatus {
+  PLACED
+  CONFIRMED
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+K2703055Order "1" --> "1" K2703055OrderState : current state
+K2703055PlacedState ..|> K2703055OrderState
+K2703055ConfirmedState ..|> K2703055OrderState
+K2703055OutForDeliveryState ..|> K2703055OrderState
+K2703055DeliveredState ..|> K2703055OrderState
+K2703055CancelledState ..|> K2703055OrderState
+K2703055OrderState ..> K2703055OrderTransitionException : invalid move
+K2703055OrderState ..> K2703055OrderStatus : label
+
+note right of K2703055Order
+  The order delegates each action to its state.
+  The state returns the next state object or throws
+  K2703055OrderTransitionException with a clear
+  message, e.g. "This order is out for delivery
+  and can no longer be cancelled."
+end note
+@enduml

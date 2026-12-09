@@ -1,0 +1,1098 @@
+@startuml class-diagram
+' FreshMart Grocery Delivery System - full class diagram (CI6115 CW2, K2703055)
+' Render: any PlantUML tool (VS Code PlantUML extension, plantuml.jar, or plantuml.com).
+' Smetana is PlantUML's built-in layout engine, so Graphviz is not needed.
+!pragma layout smetana
+
+title FreshMart Grocery Delivery System – Class Diagram (all classes prefixed K2703055)
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam packageStyle rectangle
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1B4332
+  ArrowColor #1B4332
+}
+skinparam package {
+  BackgroundColor #F6FBF8
+  BorderColor #52B788
+}
+skinparam note {
+  BackgroundColor #FFF4DD
+  BorderColor #B7791F
+}
+
+' ======================================================================
+' Java / JavaFX library classes (shown only so inheritance is visible)
+' ======================================================================
+package "java / javafx (library)" as lib {
+  class IllegalArgumentException <<java.lang>>
+  class IllegalStateException <<java.lang>>
+  abstract class Clock <<java.time>>
+  abstract class Application <<javafx>>
+}
+
+' ======================================================================
+' MODEL
+' ======================================================================
+package "lk.freshmart.model" as model {
+
+  enum K2703055Category {
+    VEGETABLES
+    FRUITS
+    DAIRY
+    HOUSEHOLD_ESSENTIALS
+    - displayName : String
+    - imageFileName : String
+    + getDisplayName() : String
+    + getImageFileName() : String
+  }
+
+  enum K2703055StockStatus {
+    IN_STOCK
+    LOW_STOCK
+    OUT_OF_STOCK
+    + {static} LOW_STOCK_THRESHOLD : int = 5
+    - displayName : String
+    + {static} fromQuantity(quantity : int) : K2703055StockStatus
+    + getDisplayName() : String
+  }
+
+  enum K2703055TimeSlot {
+    MORNING
+    AFTERNOON
+    EVENING
+    - displayName : String
+    - start : LocalTime
+    - end : LocalTime
+    + getDisplayName() : String
+    + getLabel() : String
+    + getHoursText() : String
+  }
+
+  class K2703055Product {
+    - productId : String
+    - name : String
+    - category : K2703055Category
+    - unitPrice : BigDecimal
+    - stockQuantity : int
+    - stockStatus : K2703055StockStatus
+    + K2703055Product(productId, name, category, unitPrice, stockQuantity)
+    + getProductId() : String
+    + getName() : String
+    + setName(name : String)
+    + getCategory() : K2703055Category
+    + setCategory(category : K2703055Category)
+    + getUnitPrice() : BigDecimal
+    + setUnitPrice(unitPrice : BigDecimal)
+    + getStockQuantity() : int
+    + setStockQuantity(quantity : int)
+    + getStockStatus() : K2703055StockStatus
+    + setStockStatus(status : K2703055StockStatus)
+    + isInStock() : boolean
+    + reduceStock(quantity : int)
+    + restoreStock(quantity : int)
+  }
+
+  class K2703055Customer {
+    - nic : String
+    - fullName : String
+    - contactNumber : String
+    - deliveryAddress : String
+    - email : String
+    + K2703055Customer(nic, fullName, contactNumber, deliveryAddress, email)
+    + getNic() : String
+    + getFullName() : String
+    + setFullName(fullName : String)
+    + getContactNumber() : String
+    + setContactNumber(number : String)
+    + getDeliveryAddress() : String
+    + setDeliveryAddress(address : String)
+    + getEmail() : String
+    + setEmail(email : String)
+  }
+
+  class K2703055Cart {
+    - itemsByProductId : LinkedHashMap<String, K2703055CartItem>
+    + add(product : K2703055Product, quantity : int)
+    + setQuantity(productId : String, quantity : int)
+    + remove(productId : String)
+    + clear()
+    + isEmpty() : boolean
+    + getItems() : List<K2703055CartItem>
+    + getTotalQuantity() : int
+    + getQuantity(productId : String) : int
+    + toOrderItems() : List<K2703055OrderItem>
+    - {static} checkQuantity(product, quantity : int)
+  }
+
+  class K2703055CartItem {
+    - product : K2703055Product
+    - quantity : int
+    ~ K2703055CartItem(product, quantity : int)
+    + getProduct() : K2703055Product
+    + getQuantity() : int
+    ~ setQuantity(quantity : int)
+    + getLineTotal() : BigDecimal
+    + toOrderItem() : K2703055OrderItem
+  }
+
+  class K2703055Order {
+    - orderId : String
+    - customer : K2703055Customer
+    - items : List<K2703055OrderItem>
+    - deliveryDate : LocalDate
+    - timeSlot : K2703055TimeSlot
+    - clock : Clock
+    - state : K2703055OrderState
+    - statusTimes : EnumMap<K2703055OrderStatus, LocalDateTime>
+    - observers : List<K2703055OrderObserver>
+    - stockReserved : boolean
+    + K2703055Order(orderId, customer, items, deliveryDate, timeSlot, initialState, clock)
+    + place()
+    + attach(observer : K2703055OrderObserver)
+    + detach(observer : K2703055OrderObserver)
+    - notifyObservers(oldStatus, newStatus)
+    + confirm()
+    + dispatch()
+    + deliver()
+    + cancel()
+    - changeState(next : K2703055OrderState)
+    - restoreStock()
+    + getOrderId() : String
+    + getCustomer() : K2703055Customer
+    + getItems() : List<K2703055OrderItem>
+    + getDeliveryDate() : LocalDate
+    + getTimeSlot() : K2703055TimeSlot
+    + getPlacedAt() : LocalDateTime
+    + getState() : K2703055OrderState
+    + getStatus() : K2703055OrderStatus
+    + getStatusTimes() : Map<K2703055OrderStatus, LocalDateTime>
+    + isStockReserved() : boolean
+  }
+
+  class K2703055OrderItem {
+    - product : K2703055Product
+    - productId : String
+    - productName : String
+    - category : K2703055Category
+    - unitPrice : BigDecimal
+    - quantity : int
+    + K2703055OrderItem(product, quantity : int)
+    + getProduct() : K2703055Product
+    + getProductId() : String
+    + getProductName() : String
+    + getCategory() : K2703055Category
+    + getUnitPrice() : BigDecimal
+    + getQuantity() : int
+    + getLineTotal() : BigDecimal
+  }
+
+  class K2703055Money <<utility>> {
+    + {static} SCALE : int = 2
+    + {static} ROUNDING : RoundingMode = HALF_UP
+    + {static} ZERO : BigDecimal
+    + {static} round(amount : BigDecimal) : BigDecimal
+    + {static} of(amount : String) : BigDecimal
+    + {static} format(amount : BigDecimal) : String
+    + {static} formatPercent(rate : BigDecimal) : String
+  }
+
+  class K2703055Validation <<utility>> {
+    - {static} NIC : Pattern
+    - {static} PHONE : Pattern
+    - {static} EMAIL : Pattern
+    - {static} PRODUCT_ID : Pattern
+    + {static} isValidNic(nic : String) : boolean
+    + {static} isValidPhone(phone : String) : boolean
+    + {static} isValidEmail(email : String) : boolean
+    + {static} requiredError(value, label) : String
+    + {static} nicError(nic : String) : String
+    + {static} phoneError(phone : String) : String
+    + {static} emailError(email : String) : String
+    + {static} productIdError(productId : String) : String
+    + {static} priceError(unitPrice : BigDecimal) : String
+    + {static} stockQuantityError(quantity : int) : String
+    + {static} addIfError(errors : Map, field, error)
+    + {static} throwIfAny(errors : Map)
+    + {static} throwIfError(field, error)
+    + {static} parsePrice(text, field) : BigDecimal
+    + {static} parseQuantity(text, field, label) : int
+  }
+
+  class K2703055ValidationException {
+    - fieldErrors : Map<String, String>
+    + K2703055ValidationException(field : String, message : String)
+    + K2703055ValidationException(fieldErrors : Map<String, String>)
+    + getFieldErrors() : Map<String, String>
+  }
+}
+
+' ======================================================================
+' REPOSITORY
+' ======================================================================
+package "lk.freshmart.repository" as repository {
+
+  class K2703055ProductRepository {
+    - productsById : LinkedHashMap<String, K2703055Product>
+    + add(product : K2703055Product)
+    + update(product : K2703055Product)
+    + remove(productId : String) : boolean
+    + findById(productId : String) : Optional<K2703055Product>
+    + exists(productId : String) : boolean
+    + findAll() : List<K2703055Product>
+    + findByCategory(category : K2703055Category) : List<K2703055Product>
+    + size() : int
+  }
+
+  class K2703055CustomerRepository {
+    - customersByNic : HashMap<String, K2703055Customer>
+    + add(customer : K2703055Customer)
+    + update(customer : K2703055Customer)
+    + findByNic(nic : String) : Optional<K2703055Customer>
+    + exists(nic : String) : boolean
+    + findAll() : List<K2703055Customer>
+  }
+
+  class K2703055OrderRepository {
+    - ordersByCustomer : HashMap<String, List<K2703055Order>>
+    - ordersById : LinkedHashMap<String, K2703055Order>
+    + save(order : K2703055Order)
+    + findById(orderId : String) : Optional<K2703055Order>
+    + findByCustomer(nic : String) : List<K2703055Order>
+    + findAll() : List<K2703055Order>
+    + size() : int
+  }
+
+  class K2703055SeedData <<utility>> {
+    + {static} DEMO_CUSTOMER_NIC : String
+    + {static} loadProducts(products : K2703055ProductRepository)
+    + {static} loadCustomers(customers : K2703055CustomerRepository)
+  }
+}
+
+' ======================================================================
+' STRATEGY
+' ======================================================================
+package "lk.freshmart.strategy" as strategy {
+
+  interface K2703055PricingStrategy <<strategy>> {
+    + getCategory() : K2703055Category
+    + getDeliveryFee() : BigDecimal
+    + getMinimumOrderValue() : BigDecimal
+    + getDiscountRate() : BigDecimal
+    + getTaxRate() : BigDecimal
+  }
+
+  class K2703055VegetablesPricingStrategy {
+    - {static} DELIVERY_FEE : BigDecimal = 300
+    - {static} MINIMUM_ORDER_VALUE : BigDecimal = 2000
+    - {static} DISCOUNT_RATE : BigDecimal = 0.05
+    - {static} TAX_RATE : BigDecimal = 0.05
+  }
+
+  class K2703055FruitsPricingStrategy {
+    - {static} DELIVERY_FEE : BigDecimal = 350
+    - {static} MINIMUM_ORDER_VALUE : BigDecimal = 2500
+    - {static} DISCOUNT_RATE : BigDecimal = 0.05
+    - {static} TAX_RATE : BigDecimal = 0.05
+  }
+
+  class K2703055DairyPricingStrategy {
+    - {static} DELIVERY_FEE : BigDecimal = 400
+    - {static} MINIMUM_ORDER_VALUE : BigDecimal = 3000
+    - {static} DISCOUNT_RATE : BigDecimal = 0.08
+    - {static} TAX_RATE : BigDecimal = 0.08
+  }
+
+  class K2703055HouseholdPricingStrategy {
+    - {static} DELIVERY_FEE : BigDecimal = 500
+    - {static} MINIMUM_ORDER_VALUE : BigDecimal = 4000
+    - {static} DISCOUNT_RATE : BigDecimal = 0.10
+    - {static} TAX_RATE : BigDecimal = 0.10
+  }
+
+  class K2703055PricingStrategyRegistry {
+    - strategies : EnumMap<K2703055Category, K2703055PricingStrategy>
+    + {static} withDefaultStrategies() : K2703055PricingStrategyRegistry
+    + register(strategy : K2703055PricingStrategy)
+    + getStrategy(category : K2703055Category) : K2703055PricingStrategy
+  }
+}
+
+' ======================================================================
+' DECORATOR
+' ======================================================================
+package "lk.freshmart.decorator" as decorator {
+
+  interface K2703055Bill <<component>> {
+    + getAmount() : BigDecimal
+    + getBreakdown() : List<K2703055BillLine>
+    + getItems() : List<K2703055OrderItem>
+    + getProductValueByCategory() : Map<K2703055Category, BigDecimal>
+  }
+
+  class K2703055ProductTotalBill <<concrete component>> {
+    - items : List<K2703055OrderItem>
+    - valueByCategory : EnumMap<K2703055Category, BigDecimal>
+    - productTotal : BigDecimal
+    + K2703055ProductTotalBill(items : List<K2703055OrderItem>)
+    + getAmount() : BigDecimal
+    + getBreakdown() : List<K2703055BillLine>
+    + getItems() : List<K2703055OrderItem>
+    + getProductValueByCategory() : Map<K2703055Category, BigDecimal>
+  }
+
+  abstract class K2703055BillDecorator <<decorator>> {
+    # wrapped : K2703055Bill
+    # pricing : K2703055PricingStrategyRegistry
+    # K2703055BillDecorator(wrapped : K2703055Bill, pricing)
+    + getAmount() : BigDecimal
+    + getBreakdown() : List<K2703055BillLine>
+    + getItems() : List<K2703055OrderItem>
+    + getProductValueByCategory() : Map<K2703055Category, BigDecimal>
+  }
+
+  class K2703055DiscountDecorator {
+    + {static} DISCOUNT_THRESHOLD : BigDecimal = 10000.00
+    - eligible : boolean
+    - discountByCategory : EnumMap<K2703055Category, BigDecimal>
+    - totalDiscount : BigDecimal
+    + getAmount() : BigDecimal
+    + getBreakdown() : List<K2703055BillLine>
+    + getProductValueByCategory() : Map<K2703055Category, BigDecimal>
+  }
+
+  class K2703055DeliveryFeeDecorator {
+    - deliveryFee : BigDecimal
+    - chargedCategory : K2703055Category
+    + getAmount() : BigDecimal
+    + getBreakdown() : List<K2703055BillLine>
+  }
+
+  class K2703055TaxDecorator {
+    - taxByCategory : EnumMap<K2703055Category, BigDecimal>
+    - totalTax : BigDecimal
+    + getAmount() : BigDecimal
+    + getBreakdown() : List<K2703055BillLine>
+  }
+
+  class K2703055BillLine {
+    - type : K2703055BillLineType
+    - label : String
+    - amount : BigDecimal
+    + getType() : K2703055BillLineType
+    + getLabel() : String
+    + getAmount() : BigDecimal
+  }
+
+  enum K2703055BillLineType {
+    PRODUCT_TOTAL
+    DISCOUNT
+    DELIVERY_FEE
+    TAX
+  }
+}
+
+' ======================================================================
+' STATE
+' ======================================================================
+package "lk.freshmart.state" as state {
+
+  interface K2703055OrderState <<state>> {
+    + confirm() : K2703055OrderState
+    + dispatch() : K2703055OrderState
+    + deliver() : K2703055OrderState
+    + cancel() : K2703055OrderState
+    + getStatusName() : String
+    + getStatus() : K2703055OrderStatus
+    + canConfirm() : boolean
+    + canDispatch() : boolean
+    + canDeliver() : boolean
+    + canCancel() : boolean
+  }
+
+  class K2703055PlacedState {
+    + confirm() : K2703055OrderState
+    + cancel() : K2703055OrderState
+    + dispatch() : K2703055OrderState
+    + deliver() : K2703055OrderState
+  }
+  class K2703055ConfirmedState {
+    + dispatch() : K2703055OrderState
+    + cancel() : K2703055OrderState
+    + confirm() : K2703055OrderState
+    + deliver() : K2703055OrderState
+  }
+  class K2703055OutForDeliveryState {
+    + deliver() : K2703055OrderState
+    + cancel() : K2703055OrderState
+    + confirm() : K2703055OrderState
+    + dispatch() : K2703055OrderState
+  }
+  class K2703055DeliveredState {
+    + confirm() : K2703055OrderState
+    + dispatch() : K2703055OrderState
+    + deliver() : K2703055OrderState
+    + cancel() : K2703055OrderState
+  }
+  class K2703055CancelledState {
+    + confirm() : K2703055OrderState
+    + dispatch() : K2703055OrderState
+    + deliver() : K2703055OrderState
+    + cancel() : K2703055OrderState
+  }
+
+  enum K2703055OrderStatus {
+    PLACED
+    CONFIRMED
+    OUT_FOR_DELIVERY
+    DELIVERED
+    CANCELLED
+    - displayName : String
+    + getDisplayName() : String
+  }
+
+  class K2703055OrderTransitionException {
+    + K2703055OrderTransitionException(message : String)
+  }
+}
+
+' ======================================================================
+' OBSERVER
+' ======================================================================
+package "lk.freshmart.observer" as observer {
+
+  interface K2703055OrderObserver <<observer>> {
+    + onStatusChanged(order : K2703055Order, oldStatus : K2703055OrderStatus, newStatus : K2703055OrderStatus)
+  }
+
+  class K2703055CustomerNotificationObserver {
+    - notificationsByNic : HashMap<String, List<K2703055Notification>>
+    - listeners : List<Consumer<K2703055Notification>>
+    - clock : Clock
+    + onStatusChanged(order, oldStatus, newStatus)
+    - {static} messageFor(order, status) : String
+    + getNotifications(nic : String) : List<K2703055Notification>
+    + getUnreadCount(nic : String) : int
+    + markAllRead(nic : String)
+    + addListener(listener : Consumer<K2703055Notification>)
+    + removeListener(listener : Consumer<K2703055Notification>)
+  }
+
+  class K2703055OrderAuditLogObserver {
+    + {static} TIME_FORMAT : DateTimeFormatter
+    - entries : List<String>
+    - clock : Clock
+    + onStatusChanged(order, oldStatus, newStatus)
+    + getEntries() : List<String>
+  }
+
+  class K2703055Notification {
+    - customerNic : String
+    - orderId : String
+    - status : K2703055OrderStatus
+    - message : String
+    - createdAt : LocalDateTime
+    - read : boolean
+    + getCustomerNic() : String
+    + getOrderId() : String
+    + getStatus() : K2703055OrderStatus
+    + getMessage() : String
+    + getCreatedAt() : LocalDateTime
+    + isRead() : boolean
+    + markRead()
+  }
+}
+
+' ======================================================================
+' BUILDER
+' ======================================================================
+package "lk.freshmart.builder" as builder {
+
+  class K2703055OrderBuilder <<builder>> {
+    + {static} MAX_DAYS_AHEAD : int = 14
+    - ids : K2703055OrderIdGenerator
+    - billing : K2703055BillingService
+    - clock : Clock
+    - customer : K2703055Customer
+    - quantities : LinkedHashMap<K2703055Product, Integer>
+    - deliveryDate : LocalDate
+    - timeSlot : K2703055TimeSlot
+    - initialStatus : K2703055OrderStatus = PLACED
+    - observers : List<K2703055OrderObserver>
+    + forCustomer(customer) : K2703055OrderBuilder
+    + addItem(product, quantity : int) : K2703055OrderBuilder
+    + deliveryDate(date : LocalDate) : K2703055OrderBuilder
+    + timeSlot(slot : K2703055TimeSlot) : K2703055OrderBuilder
+    + initialStatus(status : K2703055OrderStatus) : K2703055OrderBuilder
+    + withObserver(observer) : K2703055OrderBuilder
+    + build() : K2703055Order
+    - checkItems(errors : Map) : List<K2703055OrderItem>
+    - checkDeliveryDate(errors : Map)
+    - checkMinimumOrderValue(errors : Map, items)
+    + {static} earliestDeliveryDate(today : LocalDate) : LocalDate
+    + {static} latestDeliveryDate(today : LocalDate) : LocalDate
+  }
+
+  class K2703055OrderIdGenerator {
+    + {static} FIRST_NUMBER : int = 1001
+    - nextNumber : int
+    + nextId() : String
+  }
+}
+
+' ======================================================================
+' SERVICE
+' ======================================================================
+package "lk.freshmart.service" as service {
+
+  class K2703055InventoryService {
+    - products : K2703055ProductRepository
+    + addProduct(productId, name, category, unitPrice, stockQuantity) : K2703055Product
+    + updateProduct(productId, name, category, unitPrice) : K2703055Product
+    + removeProduct(productId : String) : K2703055Product
+    + updateStock(productId, quantity : int, manualStatus) : K2703055Product
+    + getAllProducts() : List<K2703055Product>
+    + getInventoryByCategory() : Map<K2703055Category, List<K2703055Product>>
+    + checkNewProductId(productId : String) : String
+  }
+
+  class K2703055CustomerService {
+    - customers : K2703055CustomerRepository
+    + register(nic, fullName, contactNumber, deliveryAddress, email) : K2703055Customer
+    + login(nic : String) : K2703055Customer
+    + getAccount(nic : String) : K2703055Customer
+    + updateAccount(nic, fullName, contactNumber, deliveryAddress, email) : K2703055Customer
+  }
+
+  class K2703055ProductSearchService {
+    - products : K2703055ProductRepository
+    + search(query : String, category : K2703055Category) : List<K2703055Product>
+    - {static} inCategory(product, category) : boolean
+    - {static} matchesText(product, needle : String) : boolean
+  }
+
+  class K2703055AdminAuthService {
+    + {static} DEMO_USERNAME : String = "admin"
+    + {static} DEMO_PASSWORD : String = "admin123"
+    + login(username : String, password : String)
+  }
+
+  class K2703055BillingService {
+    - pricing : K2703055PricingStrategyRegistry
+    + calculate(items : List<K2703055OrderItem>) : K2703055BillSummary
+    + getMinimumOrderValue(items : List<K2703055OrderItem>) : BigDecimal
+  }
+
+  class K2703055BillSummary {
+    - productTotal : BigDecimal
+    - discount : BigDecimal
+    - deliveryFee : BigDecimal
+    - tax : BigDecimal
+    - finalPayable : BigDecimal
+    - minimumOrderValue : BigDecimal
+    - breakdown : List<K2703055BillLine>
+    + getProductTotal() : BigDecimal
+    + getDiscount() : BigDecimal
+    + getDeliveryFee() : BigDecimal
+    + getTax() : BigDecimal
+    + getFinalPayable() : BigDecimal
+    + getMinimumOrderValue() : BigDecimal
+    + getBreakdown() : List<K2703055BillLine>
+    + isDiscountApplied() : boolean
+    + meetsMinimumOrderValue() : boolean
+    + getAmountBelowMinimum() : BigDecimal
+  }
+
+  class K2703055Invoice {
+    - reference : String
+    - issuedAt : LocalDateTime
+    - customerNic : String
+    - customerName : String
+    - customerContact : String
+    - customerAddress : String
+    - customerEmail : String
+    - items : List<K2703055OrderItem>
+    - bill : K2703055BillSummary
+    - deliveryDate : LocalDate
+    - timeSlot : K2703055TimeSlot
+    + getReference() : String
+    + getIssuedAt() : LocalDateTime
+    + getCustomerName() : String
+    + getItems() : List<K2703055OrderItem>
+    + getBill() : K2703055BillSummary
+    + hasDelivery() : boolean
+  }
+
+  class K2703055InvoiceGenerator {
+    + {static} DATE_FORMAT : DateTimeFormatter
+    + {static} DELIVERY_DATE_FORMAT : DateTimeFormatter
+    - billing : K2703055BillingService
+    + generate(reference, customer, items) : K2703055Invoice
+    + generate(order : K2703055Order) : K2703055Invoice
+    + toText(invoice : K2703055Invoice) : String
+    + {static} formatSigned(amount : BigDecimal) : String
+  }
+
+  class K2703055OrderService {
+    - orders : K2703055OrderRepository
+    - billing : K2703055BillingService
+    - invoiceGenerator : K2703055InvoiceGenerator
+    - clock : Clock
+    - idGenerator : K2703055OrderIdGenerator
+    - notifications : K2703055CustomerNotificationObserver
+    - auditLog : K2703055OrderAuditLogObserver
+    - invoicesByOrderId : HashMap<String, K2703055Invoice>
+    + placeOrder(customer, cart, deliveryDate, timeSlot) : K2703055Order
+    + getOrderHistory(nic : String) : List<K2703055Order>
+    + getAllOrders() : List<K2703055Order>
+    + cancelOrder(nic : String, orderId : String) : K2703055Order
+    + confirmOrder(orderId : String) : K2703055Order
+    + dispatchOrder(orderId : String) : K2703055Order
+    + deliverOrder(orderId : String) : K2703055Order
+    + getInvoice(orderId : String) : K2703055Invoice
+    + getFinalPayable(orderId : String) : BigDecimal
+    + getNotifications() : K2703055CustomerNotificationObserver
+    + getAuditLog() : K2703055OrderAuditLogObserver
+    - getOrder(orderId : String) : K2703055Order
+  }
+
+  class K2703055DemoClock {
+    - live : Clock
+    - frozenAt : Instant
+    + setTo(time : LocalDateTime)
+    + goLive()
+    + isLive() : boolean
+    + getZone() : ZoneId
+    + withZone(zone : ZoneId) : Clock
+    + instant() : Instant
+  }
+
+  class K2703055DemoOrders <<utility>> {
+    + {static} load(orders, products, customers, clock : K2703055DemoClock)
+    - {static} add(cart, products, productId, quantity : int)
+  }
+}
+
+' ======================================================================
+' UI (JavaFX)
+' ======================================================================
+package "lk.freshmart.ui" as ui {
+
+  class K2703055FreshMartApp {
+    + {static} STYLESHEET : String
+    + start(stage : Stage)
+    - {static} installErrorSafetyNet(scene : Scene)
+    ~ {static} stylesheetUrl() : String
+  }
+
+  class K2703055AppContext {
+    - inventoryService : K2703055InventoryService
+    - customerService : K2703055CustomerService
+    - searchService : K2703055ProductSearchService
+    - adminAuthService : K2703055AdminAuthService
+    - billingService : K2703055BillingService
+    - invoiceGenerator : K2703055InvoiceGenerator
+    - orderService : K2703055OrderService
+    - currentCustomer : K2703055Customer
+    - cart : K2703055Cart
+    + {static} createWithSeedData() : K2703055AppContext
+    + getOrderService() : K2703055OrderService
+    + getCart() : K2703055Cart
+    + getCurrentCustomer() : K2703055Customer
+    + setCurrentCustomer(customer : K2703055Customer)
+  }
+
+  class K2703055Navigator {
+    - scene : Scene
+    - context : K2703055AppContext
+    + showLogin()
+    + showRegister()
+    + showCustomerHome()
+    + showAdminHome()
+  }
+
+  class K2703055MainWindow {
+    + K2703055MainWindow(areaName, userLabel, onLogout : Runnable)
+    + addPage(label : String, pageFactory : Supplier<Node>)
+    + selectPage(index : int)
+    + showContent(page : Node)
+    + setSidebarAction(action : Node)
+    + setNavBadge(index : int, count : int)
+    + getRoot() : Parent
+  }
+
+  class K2703055LoginView {
+    - context : K2703055AppContext
+    - navigator : K2703055Navigator
+    - nicField : K2703055FormField
+    - usernameField : K2703055FormField
+    - passwordField : K2703055FormField
+    + getRoot() : Parent
+  }
+
+  class K2703055RegisterView {
+    - context : K2703055AppContext
+    - navigator : K2703055Navigator
+    + getRoot() : Parent
+  }
+
+  class K2703055CustomerArea {
+    - {static} SHOP_PAGE : int = 0
+    - {static} CART_PAGE : int = 1
+    - {static} ORDERS_PAGE : int = 2
+    - context : K2703055AppContext
+    - customer : K2703055Customer
+    - window : K2703055MainWindow
+    - bell : K2703055NotificationBell
+    - notifications : K2703055CustomerNotificationObserver
+    + {static} create(context, navigator) : Parent
+  }
+
+  class K2703055AdminArea <<utility>> {
+    + {static} create(context, navigator) : Parent
+  }
+
+  class K2703055ShopView {
+    - search : K2703055ProductSearchService
+    - cart : K2703055Cart
+    - selectedCategory : K2703055Category
+    + getRoot() : Node
+  }
+
+  class K2703055CartView {
+    - context : K2703055AppContext
+    - cart : K2703055Cart
+    + getRoot() : Node
+  }
+
+  class K2703055CheckoutView {
+    - context : K2703055AppContext
+    - cart : K2703055Cart
+    - dateField : K2703055FormField
+    + getRoot() : Node
+  }
+
+  class K2703055MyOrdersView {
+    - {static} PATH : List<K2703055OrderStatus>
+    - context : K2703055AppContext
+    - orders : K2703055OrderService
+    + getRoot() : Node
+  }
+
+  class K2703055AccountView {
+    - context : K2703055AppContext
+    + getRoot() : Node
+  }
+
+  class K2703055AdminProductsView {
+    - inventory : K2703055InventoryService
+    + getRoot() : Node
+  }
+
+  class K2703055InventoryView {
+    + getRoot() : Node
+  }
+
+  class K2703055AdminOrdersView {
+    - context : K2703055AppContext
+    - orders : K2703055OrderService
+    + getRoot() : Node
+  }
+
+  class K2703055ProductDialog {
+    - inventory : K2703055InventoryService
+    - existing : K2703055Product
+    - saved : K2703055Product
+    + showAndWait() : Optional<K2703055Product>
+  }
+
+  class K2703055StockDialog {
+    - inventory : K2703055InventoryService
+    - product : K2703055Product
+    - quantityField : K2703055FormField
+    - statusField : K2703055FormField
+    + showAndWait() : Optional<K2703055Product>
+  }
+
+  class K2703055InvoiceView {
+    - invoice : K2703055Invoice
+    - generator : K2703055InvoiceGenerator
+    + show()
+  }
+
+  class K2703055NotificationBell {
+    - notifications : K2703055CustomerNotificationObserver
+    - nic : String
+    + refresh()
+    + getRoot() : Node
+  }
+
+  class K2703055Toast <<utility>> {
+    - {static} VISIBLE_FOR : Duration = 5s
+    + {static} show(anchor : Node, title : String, message : String)
+  }
+
+  class K2703055FormField {
+    - input : Control
+    + {static} text(labelText, prompt) : K2703055FormField
+    + showError(message : String)
+    + clearError()
+    + getText() : String
+    + setText(text : String)
+  }
+
+  class K2703055Dialogs <<utility>> {
+    + {static} style(dialog, owner : Node)
+    + {static} fitToContent(dialog)
+    + {static} confirm(owner, title, message, confirmText) : boolean
+    + {static} confirm(owner, title, message, confirmText, backOutText) : boolean
+    + {static} inform(owner, title, message)
+  }
+
+  class K2703055BillPanel <<utility>> {
+    + {static} create(bill : K2703055BillSummary) : VBox
+    + {static} minimumNotice(bill : K2703055BillSummary) : Label
+  }
+
+  class K2703055ProductTable <<utility>> {
+    + {static} create(showCategory : boolean) : TableView<K2703055Product>
+  }
+
+  class K2703055StockTags <<utility>> {
+    + {static} create(status : K2703055StockStatus) : Label
+    + {static} styleClassFor(status : K2703055StockStatus) : String
+  }
+
+  class K2703055OrderStatusTags <<utility>> {
+    + {static} create(status : K2703055OrderStatus) : Label
+  }
+
+  class K2703055Images <<utility>> {
+    - {static} CACHE : Map<String, Image>
+    + {static} load(fileName : String) : Image
+    + {static} forProduct(product : K2703055Product) : Image
+    + {static} cover(image, fallbackText, width, height) : StackPane
+  }
+}
+
+package "lk.freshmart" as root {
+  class K2703055Launcher {
+    + {static} main(args : String[])
+  }
+}
+
+' ======================================================================
+' INHERITANCE AND INTERFACE REALISATION
+' ======================================================================
+K2703055ValidationException --|> IllegalArgumentException
+K2703055OrderTransitionException --|> IllegalStateException
+K2703055DemoClock --|> Clock
+K2703055FreshMartApp --|> Application
+
+K2703055VegetablesPricingStrategy ..|> K2703055PricingStrategy
+K2703055FruitsPricingStrategy ..|> K2703055PricingStrategy
+K2703055DairyPricingStrategy ..|> K2703055PricingStrategy
+K2703055HouseholdPricingStrategy ..|> K2703055PricingStrategy
+
+K2703055ProductTotalBill ..|> K2703055Bill
+K2703055BillDecorator ..|> K2703055Bill
+K2703055DiscountDecorator --|> K2703055BillDecorator
+K2703055DeliveryFeeDecorator --|> K2703055BillDecorator
+K2703055TaxDecorator --|> K2703055BillDecorator
+
+K2703055PlacedState ..|> K2703055OrderState
+K2703055ConfirmedState ..|> K2703055OrderState
+K2703055OutForDeliveryState ..|> K2703055OrderState
+K2703055DeliveredState ..|> K2703055OrderState
+K2703055CancelledState ..|> K2703055OrderState
+
+K2703055CustomerNotificationObserver ..|> K2703055OrderObserver
+K2703055OrderAuditLogObserver ..|> K2703055OrderObserver
+
+' ======================================================================
+' ASSOCIATIONS, AGGREGATION AND COMPOSITION (with multiplicities)
+' ======================================================================
+' model
+K2703055Product "*" --> "1" K2703055Category : category
+K2703055Product "*" --> "1" K2703055StockStatus : stockStatus
+K2703055Cart "1" *-- "0..*" K2703055CartItem : items
+K2703055CartItem "*" --> "1" K2703055Product : product
+K2703055Order "1" *-- "1..*" K2703055OrderItem : items
+K2703055Order "*" --> "1" K2703055Customer : customer
+K2703055Order "*" --> "1" K2703055TimeSlot : timeSlot
+K2703055Order "1" --> "1" K2703055OrderState : current state
+K2703055Order "1" o--> "0..*" K2703055OrderObserver : observers
+K2703055Order ..> K2703055OrderStatus : statusTimes key
+K2703055OrderItem "*" --> "1" K2703055Product : product
+K2703055OrderItem "*" --> "1" K2703055Category : category
+K2703055Validation ..> K2703055ValidationException : throws
+
+' repository
+K2703055ProductRepository "1" o-- "0..*" K2703055Product : productsById
+K2703055CustomerRepository "1" o-- "0..*" K2703055Customer : customersByNic
+K2703055OrderRepository "1" o-- "0..*" K2703055Order : ordersByCustomer / ordersById
+K2703055SeedData ..> K2703055ProductRepository : fills
+K2703055SeedData ..> K2703055CustomerRepository : fills
+
+' strategy
+K2703055PricingStrategyRegistry "1" o-- "1..*" K2703055PricingStrategy : strategies
+K2703055PricingStrategy ..> K2703055Category
+
+' decorator
+K2703055BillDecorator "1" o--> "1" K2703055Bill : wrapped
+K2703055BillDecorator "*" --> "1" K2703055PricingStrategyRegistry : pricing
+K2703055ProductTotalBill "1" --> "1..*" K2703055OrderItem : items
+K2703055BillLine "*" --> "1" K2703055BillLineType : type
+K2703055Bill ..> K2703055BillLine : creates
+
+' state
+K2703055OrderState ..> K2703055OrderStatus : label
+K2703055OrderState ..> K2703055OrderTransitionException : rejects with
+
+' observer
+K2703055CustomerNotificationObserver "1" *-- "0..*" K2703055Notification : notificationsByNic
+K2703055Notification "*" --> "1" K2703055OrderStatus : status
+
+' builder
+K2703055OrderBuilder "*" --> "1" K2703055OrderIdGenerator : ids
+K2703055OrderBuilder "*" --> "1" K2703055BillingService : billing
+K2703055OrderBuilder "1" o--> "0..*" K2703055Product : quantities
+K2703055OrderBuilder ..> K2703055Order : <<creates>>
+K2703055OrderBuilder ..> K2703055PlacedState : initial state
+K2703055OrderBuilder ..> K2703055ValidationException : reports every rule
+
+' service
+K2703055InventoryService "1" --> "1" K2703055ProductRepository
+K2703055CustomerService "1" --> "1" K2703055CustomerRepository
+K2703055ProductSearchService "1" --> "1" K2703055ProductRepository
+K2703055BillingService "1" --> "1" K2703055PricingStrategyRegistry : pricing
+K2703055BillingService ..> K2703055ProductTotalBill : wraps with decorators
+K2703055BillingService ..> K2703055BillSummary : <<creates>>
+K2703055BillSummary "1" *-- "1..*" K2703055BillLine : breakdown
+K2703055InvoiceGenerator "1" --> "1" K2703055BillingService
+K2703055InvoiceGenerator ..> K2703055Invoice : <<creates>>
+K2703055Invoice "1" *-- "1" K2703055BillSummary : bill
+K2703055Invoice "1" --> "1..*" K2703055OrderItem : items
+K2703055OrderService "1" --> "1" K2703055OrderRepository : orders
+K2703055OrderService "1" --> "1" K2703055InvoiceGenerator
+K2703055OrderService "1" *-- "1" K2703055OrderIdGenerator
+K2703055OrderService "1" *-- "1" K2703055CustomerNotificationObserver : notifications
+K2703055OrderService "1" *-- "1" K2703055OrderAuditLogObserver : auditLog
+K2703055OrderService "1" o-- "0..*" K2703055Invoice : invoicesByOrderId
+K2703055OrderService ..> K2703055OrderBuilder : directs
+K2703055OrderService ..> K2703055Cart : reads items, clears
+K2703055DemoOrders ..> K2703055OrderService : places demo orders
+K2703055DemoOrders ..> K2703055DemoClock : moves time
+
+' ui
+K2703055Launcher ..> K2703055FreshMartApp : launches
+K2703055FreshMartApp ..> K2703055AppContext : creates
+K2703055FreshMartApp ..> K2703055Navigator : creates
+K2703055Navigator "1" --> "1" K2703055AppContext
+K2703055AppContext "1" *-- "1" K2703055InventoryService
+K2703055AppContext "1" *-- "1" K2703055CustomerService
+K2703055AppContext "1" *-- "1" K2703055ProductSearchService
+K2703055AppContext "1" *-- "1" K2703055AdminAuthService
+K2703055AppContext "1" *-- "1" K2703055BillingService
+K2703055AppContext "1" *-- "1" K2703055InvoiceGenerator
+K2703055AppContext "1" *-- "1" K2703055OrderService
+K2703055AppContext "1" *-- "1" K2703055Cart : cart
+K2703055AppContext "1" --> "0..1" K2703055Customer : currentCustomer
+K2703055Navigator ..> K2703055LoginView
+K2703055Navigator ..> K2703055RegisterView
+K2703055Navigator ..> K2703055CustomerArea
+K2703055Navigator ..> K2703055AdminArea
+K2703055CustomerArea "1" *-- "1" K2703055MainWindow
+K2703055CustomerArea "1" *-- "1" K2703055NotificationBell
+K2703055CustomerArea ..> K2703055ShopView
+K2703055CustomerArea ..> K2703055CartView
+K2703055CustomerArea ..> K2703055CheckoutView
+K2703055CustomerArea ..> K2703055MyOrdersView
+K2703055CustomerArea ..> K2703055AccountView
+K2703055CustomerArea ..> K2703055Toast : on new notification
+K2703055AdminArea ..> K2703055MainWindow
+K2703055AdminArea ..> K2703055AdminProductsView
+K2703055AdminArea ..> K2703055InventoryView
+K2703055AdminArea ..> K2703055AdminOrdersView
+K2703055AdminProductsView ..> K2703055ProductDialog
+K2703055AdminProductsView ..> K2703055StockDialog
+K2703055AdminProductsView ..> K2703055ProductTable
+K2703055InventoryView ..> K2703055ProductTable
+K2703055ProductTable ..> K2703055StockTags
+K2703055ShopView ..> K2703055Images
+K2703055ShopView ..> K2703055StockTags
+K2703055CartView ..> K2703055BillPanel
+K2703055CheckoutView ..> K2703055BillPanel
+K2703055CheckoutView ..> K2703055InvoiceView
+K2703055MyOrdersView ..> K2703055OrderStatusTags
+K2703055MyOrdersView ..> K2703055InvoiceView
+K2703055AdminOrdersView ..> K2703055OrderStatusTags
+K2703055AdminOrdersView ..> K2703055InvoiceView
+K2703055NotificationBell "1" --> "1" K2703055CustomerNotificationObserver : reads
+K2703055LoginView "1" *-- "3" K2703055FormField
+K2703055StockDialog "1" *-- "2" K2703055FormField
+K2703055ProductDialog ..> K2703055Dialogs
+K2703055InvoiceView "1" --> "1" K2703055Invoice
+
+' ======================================================================
+' PATTERN NOTES
+' ======================================================================
+note top of K2703055OrderBuilder
+  <b>BUILDER</b>
+  Builder: K2703055OrderBuilder builds K2703055Order
+  step by step (forCustomer, addItem, deliveryDate,
+  timeSlot, initialStatus, withObserver).
+  build() checks ALL order rules and reports every
+  violation in one K2703055ValidationException.
+  Product: K2703055Order
+  Director: K2703055OrderService.placeOrder()
+end note
+
+note top of K2703055OrderObserver
+  <b>OBSERVER</b>
+  Subject: K2703055Order (attach, detach, notifyObservers)
+  Observer: K2703055OrderObserver
+  Concrete observers: K2703055CustomerNotificationObserver
+  (customer notifications -> toast + bell badge) and
+  K2703055OrderAuditLogObserver (admin audit log).
+  Notified on placed and every status change.
+end note
+
+note top of K2703055PricingStrategy
+  <b>STRATEGY</b>
+  Strategy: K2703055PricingStrategy
+  Concrete strategies: one per category
+  (Vegetables, Fruits, Dairy, Household)
+  Context: K2703055PricingStrategyRegistry
+  (EnumMap) used by the bill decorators and
+  K2703055BillingService - new category or rate
+  = new strategy class, no billing code change.
+end note
+
+note top of K2703055OrderState
+  <b>STATE</b>
+  Context: K2703055Order (delegates confirm, dispatch,
+  deliver, cancel to its current state)
+  State: K2703055OrderState
+  Concrete states: Placed, Confirmed, OutForDelivery,
+  Delivered, Cancelled. Invalid moves throw
+  K2703055OrderTransitionException
+  (e.g. cancel when Out for Delivery).
+end note
+
+note top of K2703055Bill
+  <b>DECORATOR</b>
+  Component: K2703055Bill
+  Concrete component: K2703055ProductTotalBill (step 1)
+  Decorator: K2703055BillDecorator
+  Concrete decorators, wrapped in this order:
+  K2703055DiscountDecorator (2) ->
+  K2703055DeliveryFeeDecorator (3) ->
+  K2703055TaxDecorator (4); getAmount() = final payable (5)
+end note
+
+@enduml

@@ -1,0 +1,79 @@
+@startuml pattern-observer
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1B4332
+  ArrowColor #1B4332
+}
+skinparam note {
+  BackgroundColor #FFF4DD
+  BorderColor #B7791F
+}
+
+title Observer pattern – customers are notified on every order status change
+
+class K2703055Order <<subject>> {
+  - observers : List<K2703055OrderObserver>
+  + attach(observer : K2703055OrderObserver)
+  + detach(observer : K2703055OrderObserver)
+  - notifyObservers(oldStatus, newStatus)
+  + place()
+  + confirm()
+  + dispatch()
+  + deliver()
+  + cancel()
+}
+
+interface K2703055OrderObserver <<observer>> {
+  + onStatusChanged(order, oldStatus, newStatus)
+}
+
+class K2703055CustomerNotificationObserver <<concrete observer>> {
+  - notificationsByNic : HashMap<String, List<K2703055Notification>>
+  - listeners : List<Consumer<K2703055Notification>>
+  + onStatusChanged(order, oldStatus, newStatus)
+  + getNotifications(nic : String) : List<K2703055Notification>
+  + getUnreadCount(nic : String) : int
+  + markAllRead(nic : String)
+  + addListener(listener)
+}
+
+class K2703055OrderAuditLogObserver <<concrete observer>> {
+  - entries : List<String>
+  + onStatusChanged(order, oldStatus, newStatus)
+  + getEntries() : List<String>
+}
+
+class K2703055Notification {
+  - orderId : String
+  - status : K2703055OrderStatus
+  - message : String
+  - createdAt : LocalDateTime
+  - read : boolean
+  + markRead()
+}
+
+class K2703055NotificationBell <<UI>> {
+  + refresh()
+}
+
+class K2703055Toast <<UI>> {
+  + {static} show(anchor, title, message)
+}
+
+K2703055Order "1" o--> "0..*" K2703055OrderObserver : observers
+K2703055CustomerNotificationObserver ..|> K2703055OrderObserver
+K2703055OrderAuditLogObserver ..|> K2703055OrderObserver
+K2703055CustomerNotificationObserver "1" *-- "0..*" K2703055Notification
+K2703055NotificationBell --> K2703055CustomerNotificationObserver : badge + list
+K2703055Toast ..> K2703055Notification : shows new ones
+
+note bottom of K2703055Order
+  Every status change (and place()) calls
+  notifyObservers(old, new). A rejected
+  transition notifies no one.
+end note
+@enduml

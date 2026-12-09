@@ -1,0 +1,91 @@
+@startuml pattern-builder
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1B4332
+  ArrowColor #1B4332
+}
+skinparam note {
+  BackgroundColor #FFF4DD
+  BorderColor #B7791F
+}
+
+title Builder pattern – K2703055OrderBuilder builds K2703055Order
+
+class K2703055OrderService <<director>> {
+  + placeOrder(customer, cart, deliveryDate, timeSlot) : K2703055Order
+}
+
+class K2703055OrderBuilder <<builder>> {
+  + {static} MAX_DAYS_AHEAD : int = 14
+  - customer : K2703055Customer
+  - quantities : LinkedHashMap<K2703055Product, Integer>
+  - deliveryDate : LocalDate
+  - timeSlot : K2703055TimeSlot
+  - initialStatus : K2703055OrderStatus = PLACED
+  - observers : List<K2703055OrderObserver>
+  + forCustomer(customer) : K2703055OrderBuilder
+  + addItem(product, quantity : int) : K2703055OrderBuilder
+  + deliveryDate(date : LocalDate) : K2703055OrderBuilder
+  + timeSlot(slot : K2703055TimeSlot) : K2703055OrderBuilder
+  + initialStatus(status : K2703055OrderStatus) : K2703055OrderBuilder
+  + withObserver(observer) : K2703055OrderBuilder
+  + build() : K2703055Order
+  - checkItems(errors : Map) : List<K2703055OrderItem>
+  - checkDeliveryDate(errors : Map)
+  - checkMinimumOrderValue(errors : Map, items)
+}
+
+class K2703055Order <<product>> {
+  - orderId : String
+  - customer : K2703055Customer
+  - items : List<K2703055OrderItem>
+  - deliveryDate : LocalDate
+  - timeSlot : K2703055TimeSlot
+  - state : K2703055OrderState
+  + place()
+}
+
+class K2703055OrderItem {
+  - productId : String
+  - unitPrice : BigDecimal
+  - quantity : int
+  + getLineTotal() : BigDecimal
+}
+
+class K2703055OrderIdGenerator {
+  - nextNumber : int = 1001
+  + nextId() : String
+}
+
+class K2703055BillingService {
+  + getMinimumOrderValue(items) : BigDecimal
+}
+
+class K2703055ValidationException {
+  - fieldErrors : Map<String, String>
+  + getFieldErrors() : Map<String, String>
+}
+
+K2703055OrderService ..> K2703055OrderBuilder : directs the steps
+K2703055OrderBuilder ..> K2703055Order : <<creates>> only if valid
+K2703055OrderBuilder "*" --> "1" K2703055OrderIdGenerator : ids
+K2703055OrderBuilder "*" --> "1" K2703055BillingService : minimum order value
+K2703055OrderBuilder ..> K2703055ValidationException : lists every broken rule
+K2703055Order "1" *-- "1..*" K2703055OrderItem : items
+
+note right of K2703055OrderBuilder
+  build() checks every rule together:
+  - at least one product
+  - every product In Stock (not Low Stock)
+  - quantity 1..stock
+  - delivery date and time slot chosen
+  - date from tomorrow to +14 days (no same-day)
+  - product total >= highest category minimum
+  - initial status is Placed
+  An order ID is used only when the order is valid.
+end note
+@enduml

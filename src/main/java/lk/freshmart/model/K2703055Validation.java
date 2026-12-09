@@ -1,6 +1,7 @@
 package lk.freshmart.model;
 
 import java.math.BigDecimal;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
@@ -205,6 +206,32 @@ public final class K2703055Validation {
             throw new K2703055ValidationException(field, label + " is required.");
         }
         return value;
+    }
+
+    /**
+     * Adds an error to a field -> message map if a check returned one. Used to
+     * collect every problem in a form before reporting them together.
+     *
+     * @param errors the map being filled
+     * @param field  the field name used in the error
+     * @param error  the message from an {@code ...Error} method (null = valid)
+     */
+    public static void addIfError(Map<String, String> errors, String field, String error) {
+        if (error != null) {
+            errors.put(field, error);
+        }
+    }
+
+    /**
+     * Throws one exception listing every collected error, if there are any.
+     *
+     * @param errors field -> message map (empty means valid)
+     * @throws K2703055ValidationException if the map is not empty
+     */
+    public static void throwIfAny(Map<String, String> errors) {
+        if (!errors.isEmpty()) {
+            throw new K2703055ValidationException(errors);
+        }
     }
 
     /**

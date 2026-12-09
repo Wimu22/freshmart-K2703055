@@ -32,24 +32,6 @@ public enum K2703055TimeSlot {
     }
 
     /**
-     * Returns the time the slot starts.
-     *
-     * @return the start time
-     */
-    public LocalTime getStart() {
-        return start;
-    }
-
-    /**
-     * Returns the time the slot ends.
-     *
-     * @return the end time
-     */
-    public LocalTime getEnd() {
-        return end;
-    }
-
-    /**
      * Returns the slot with its hours, e.g. "Morning (8am – 12pm)".
      *
      * @return the label shown on time-slot buttons and invoices

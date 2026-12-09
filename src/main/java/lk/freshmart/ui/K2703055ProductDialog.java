@@ -160,17 +160,11 @@ public class K2703055ProductDialog {
     /** Adds "required"/format errors for the text fields, using the shared rules. */
     private void addBasicErrors(Map<String, String> errors) {
         if (existing == null) {
-            putIfError(errors, "productId", inventory.checkNewProductId(fields.get("productId").getText()));
+            K2703055Validation.addIfError(errors, "productId", inventory.checkNewProductId(fields.get("productId").getText()));
         }
-        putIfError(errors, "name", K2703055Validation.requiredError(fields.get("name").getText(), "Product name"));
+        K2703055Validation.addIfError(errors, "name", K2703055Validation.requiredError(fields.get("name").getText(), "Product name"));
         if (categoryBox.getValue() == null) {
             errors.put("category", "Please choose a category.");
-        }
-    }
-
-    private static void putIfError(Map<String, String> errors, String field, String error) {
-        if (error != null) {
-            errors.put(field, error);
         }
     }
 }

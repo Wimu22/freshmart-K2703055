@@ -56,15 +56,6 @@ public class K2703055DiscountDecorator extends K2703055BillDecorator {
         this.totalDiscount = total;
     }
 
-    /**
-     * Tells whether the order qualified for the discount.
-     *
-     * @return true if the product total was above LKR 10,000
-     */
-    public boolean isEligible() {
-        return eligible;
-    }
-
     /** Amount after discount = wrapped amount − total discount. */
     @Override
     public BigDecimal getAmount() {

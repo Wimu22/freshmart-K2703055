@@ -7,7 +7,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import lk.freshmart.builder.K2703055OrderBuilder;
 import lk.freshmart.builder.K2703055OrderIdGenerator;
@@ -118,16 +117,6 @@ public class K2703055OrderService {
         List<K2703055Order> all = orders.findAll();
         Collections.reverse(all);
         return all;
-    }
-
-    /**
-     * Finds an order by ID.
-     *
-     * @param orderId the order ID
-     * @return the order, or an empty Optional
-     */
-    public Optional<K2703055Order> findOrder(String orderId) {
-        return orders.findById(orderId);
     }
 
     /**

@@ -5,7 +5,6 @@ import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import lk.freshmart.model.K2703055Category;
 import lk.freshmart.model.K2703055Product;
@@ -53,10 +52,10 @@ public class K2703055InventoryService {
     public K2703055Product addProduct(String productId, String name, K2703055Category category,
                                       BigDecimal unitPrice, int stockQuantity) {
         Map<String, String> errors = new LinkedHashMap<>();
-        addIfError(errors, "productId", checkNewProductId(productId));
+        K2703055Validation.addIfError(errors, "productId", checkNewProductId(productId));
         collectDetailErrors(errors, name, category, unitPrice);
-        addIfError(errors, "stockQuantity", K2703055Validation.stockQuantityError(stockQuantity));
-        throwIfAny(errors);
+        K2703055Validation.addIfError(errors, "stockQuantity", K2703055Validation.stockQuantityError(stockQuantity));
+        K2703055Validation.throwIfAny(errors);
 
         K2703055Product product = new K2703055Product(productId, name, category, unitPrice, stockQuantity);
         products.add(product);
@@ -79,7 +78,7 @@ public class K2703055InventoryService {
         K2703055Product product = getProduct(productId);
         Map<String, String> errors = new LinkedHashMap<>();
         collectDetailErrors(errors, name, category, unitPrice);
-        throwIfAny(errors);
+        K2703055Validation.throwIfAny(errors);
 
         product.setName(name);
         product.setCategory(category);
@@ -102,37 +101,10 @@ public class K2703055InventoryService {
     }
 
     /**
-     * Sets the stock quantity; the stock status is derived automatically
-     * (assumption 9: 0 = Out of Stock, 1–4 = Low Stock, 5+ = In Stock).
-     *
-     * @param productId the product to change
-     * @param quantity  the new quantity, zero or more
-     * @return the updated product
-     * @throws K2703055ValidationException if the product does not exist or the quantity is negative
-     */
-    public K2703055Product updateStockQuantity(String productId, int quantity) {
-        return updateStock(productId, quantity, null);
-    }
-
-    /**
-     * Lets the administrator set the stock status by hand (assumption 9),
-     * without changing the quantity.
-     *
-     * @param productId the product to change
-     * @param status    the status to set
-     * @return the updated product
-     * @throws K2703055ValidationException if the product does not exist, or the product
-     *         has 0 units and the status is not Out of Stock
-     */
-    public K2703055Product overrideStockStatus(String productId, K2703055StockStatus status) {
-        K2703055Product product = getProduct(productId);
-        product.setStockStatus(status);
-        return product;
-    }
-
-    /**
-     * Updates quantity and, optionally, overrides the status in one step.
-     * Used by the "Update stock" dialog.
+     * Updates the stock quantity and, optionally, overrides the status in one
+     * step. Used by the "Update stock" dialog. Without an override the status
+     * is derived from the quantity (assumption 9: 0 = Out of Stock,
+     * 1–4 = Low Stock, 5+ = In Stock).
      *
      * @param productId      the product to change
      * @param quantity       the new quantity, zero or more
@@ -144,27 +116,17 @@ public class K2703055InventoryService {
     public K2703055Product updateStock(String productId, int quantity, K2703055StockStatus manualStatus) {
         K2703055Product product = getProduct(productId);
         Map<String, String> errors = new LinkedHashMap<>();
-        addIfError(errors, "stockQuantity", K2703055Validation.stockQuantityError(quantity));
+        K2703055Validation.addIfError(errors, "stockQuantity", K2703055Validation.stockQuantityError(quantity));
         if (quantity == 0 && manualStatus != null && manualStatus != K2703055StockStatus.OUT_OF_STOCK) {
             errors.put("stockStatus", "A product with 0 units must be Out of Stock.");
         }
-        throwIfAny(errors);
+        K2703055Validation.throwIfAny(errors);
 
         product.setStockQuantity(quantity);
         if (manualStatus != null) {
             product.setStockStatus(manualStatus);
         }
         return product;
-    }
-
-    /**
-     * Finds a product by ID.
-     *
-     * @param productId the ID to look for (case-insensitive)
-     * @return the product, or an empty Optional
-     */
-    public Optional<K2703055Product> findProduct(String productId) {
-        return products.findById(productId);
     }
 
     /**
@@ -221,22 +183,10 @@ public class K2703055InventoryService {
     /** Checks the fields shared by add and update. */
     private static void collectDetailErrors(Map<String, String> errors, String name,
                                             K2703055Category category, BigDecimal unitPrice) {
-        addIfError(errors, "name", K2703055Validation.requiredError(name, "Product name"));
+        K2703055Validation.addIfError(errors, "name", K2703055Validation.requiredError(name, "Product name"));
         if (category == null) {
             errors.put("category", "Please choose a category.");
         }
-        addIfError(errors, "unitPrice", K2703055Validation.priceError(unitPrice));
-    }
-
-    private static void addIfError(Map<String, String> errors, String field, String error) {
-        if (error != null) {
-            errors.put(field, error);
-        }
-    }
-
-    private static void throwIfAny(Map<String, String> errors) {
-        if (!errors.isEmpty()) {
-            throw new K2703055ValidationException(errors);
-        }
+        K2703055Validation.addIfError(errors, "unitPrice", K2703055Validation.priceError(unitPrice));
     }
 }

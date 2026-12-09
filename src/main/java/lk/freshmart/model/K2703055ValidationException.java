@@ -44,15 +44,6 @@ public class K2703055ValidationException extends IllegalArgumentException {
     }
 
     /**
-     * Returns the name of the first invalid field.
-     *
-     * @return the field name
-     */
-    public String getField() {
-        return fieldErrors.keySet().iterator().next();
-    }
-
-    /**
      * Returns every invalid field with its message.
      *
      * @return a read-only map of field name -> message

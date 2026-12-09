@@ -47,9 +47,9 @@ public class K2703055CustomerService {
         if (nicError == null && customers.exists(nic)) {
             nicError = "This NIC is already registered. Please log in instead.";
         }
-        addIfError(errors, "nic", nicError);
+        K2703055Validation.addIfError(errors, "nic", nicError);
         collectDetailErrors(errors, fullName, contactNumber, deliveryAddress, email);
-        throwIfAny(errors);
+        K2703055Validation.throwIfAny(errors);
 
         K2703055Customer customer = new K2703055Customer(nic, fullName, contactNumber, deliveryAddress, email);
         customers.add(customer);
@@ -98,7 +98,7 @@ public class K2703055CustomerService {
         K2703055Customer customer = getAccount(nic);
         Map<String, String> errors = new LinkedHashMap<>();
         collectDetailErrors(errors, fullName, contactNumber, deliveryAddress, email);
-        throwIfAny(errors);
+        K2703055Validation.throwIfAny(errors);
 
         customer.setFullName(fullName);
         customer.setContactNumber(contactNumber);
@@ -111,22 +111,10 @@ public class K2703055CustomerService {
     /** Checks every field except the NIC (shared by register and update). */
     private static void collectDetailErrors(Map<String, String> errors, String fullName,
                                             String contactNumber, String deliveryAddress, String email) {
-        addIfError(errors, "fullName", K2703055Validation.requiredError(fullName, "Full name"));
-        addIfError(errors, "contactNumber", K2703055Validation.phoneError(contactNumber));
-        addIfError(errors, "deliveryAddress",
+        K2703055Validation.addIfError(errors, "fullName", K2703055Validation.requiredError(fullName, "Full name"));
+        K2703055Validation.addIfError(errors, "contactNumber", K2703055Validation.phoneError(contactNumber));
+        K2703055Validation.addIfError(errors, "deliveryAddress",
                 K2703055Validation.requiredError(deliveryAddress, "Delivery address"));
-        addIfError(errors, "email", K2703055Validation.emailError(email));
-    }
-
-    private static void addIfError(Map<String, String> errors, String field, String error) {
-        if (error != null) {
-            errors.put(field, error);
-        }
-    }
-
-    private static void throwIfAny(Map<String, String> errors) {
-        if (!errors.isEmpty()) {
-            throw new K2703055ValidationException(errors);
-        }
+        K2703055Validation.addIfError(errors, "email", K2703055Validation.emailError(email));
     }
 }

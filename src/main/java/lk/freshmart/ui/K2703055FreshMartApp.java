@@ -31,6 +31,7 @@ public class K2703055FreshMartApp extends Application {
         Scene scene = new Scene(new Pane(), WINDOW_WIDTH, WINDOW_HEIGHT);
         scene.getStylesheets().add(stylesheetUrl());
         new K2703055Navigator(scene, context).showLogin();
+        installErrorSafetyNet(scene);
 
         stage.setTitle("FreshMart Grocery Delivery");
         stage.setMinWidth(960);
@@ -45,6 +46,21 @@ public class K2703055FreshMartApp extends Application {
      * @return the stylesheet URL as a string
      * @throws IllegalStateException if the stylesheet is missing from the build
      */
+    /**
+     * Last safety net: every screen already turns invalid input into an inline
+     * message, but if an unexpected error ever reaches the JavaFX thread the
+     * user sees a friendly message (and the app keeps running) instead of a
+     * button that silently stops working.
+     */
+    private static void installErrorSafetyNet(Scene scene) {
+        Thread.currentThread().setUncaughtExceptionHandler((thread, error) -> {
+            error.printStackTrace();
+            K2703055Dialogs.inform(scene.getRoot(), "Something went wrong",
+                    "That action could not be completed, but your data is safe. Please try again."
+                            + "\n\nDetails: " + error.getMessage());
+        });
+    }
+
     static String stylesheetUrl() {
         URL url = K2703055FreshMartApp.class.getResource(STYLESHEET);
         if (url == null) {

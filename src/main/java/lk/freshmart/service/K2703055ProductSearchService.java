@@ -54,26 +54,6 @@ public class K2703055ProductSearchService {
         return result;
     }
 
-    /**
-     * Searches every category by product ID (exact) or name (partial).
-     *
-     * @param query the search text
-     * @return the matching products
-     */
-    public List<K2703055Product> search(String query) {
-        return search(query, null);
-    }
-
-    /**
-     * Lists all products in one category (browse by category).
-     *
-     * @param category the category to show
-     * @return the products in that category
-     */
-    public List<K2703055Product> browseCategory(K2703055Category category) {
-        return search("", category);
-    }
-
     private static boolean inCategory(K2703055Product product, K2703055Category category) {
         return category == null || product.getCategory() == category;
     }

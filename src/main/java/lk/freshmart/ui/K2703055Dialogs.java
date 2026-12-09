@@ -88,4 +88,21 @@ public final class K2703055Dialogs {
         Optional<ButtonType> answer = alert.showAndWait();
         return answer.isPresent() && answer.get() == confirmType;
     }
+
+    /**
+     * Shows a plain message with a single "OK" button, e.g. for an
+     * unexpected error that the screens did not handle themselves.
+     *
+     * @param owner   a node in the window that opens the dialog
+     * @param title   short heading
+     * @param message the text to show
+     */
+    public static void inform(Node owner, String title, String message) {
+        ButtonType okType = new ButtonType("OK", ButtonBar.ButtonData.OK_DONE);
+        Alert alert = new Alert(Alert.AlertType.NONE, message, okType);
+        alert.setTitle(title);
+        alert.setHeaderText(title);
+        style(alert, owner);
+        alert.showAndWait();
+    }
 }

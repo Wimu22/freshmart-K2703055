@@ -15,6 +15,7 @@ import lk.freshmart.model.K2703055Order;
 import lk.freshmart.model.K2703055OrderItem;
 import lk.freshmart.model.K2703055Product;
 import lk.freshmart.model.K2703055TimeSlot;
+import lk.freshmart.model.K2703055Validation;
 import lk.freshmart.model.K2703055ValidationException;
 import lk.freshmart.observer.K2703055OrderObserver;
 import lk.freshmart.service.K2703055BillingService;
@@ -179,9 +180,7 @@ public class K2703055OrderBuilder {
         if (initialStatus != K2703055OrderStatus.PLACED) {
             errors.put("initialStatus", "A new order must start in the Placed status.");
         }
-        if (!errors.isEmpty()) {
-            throw new K2703055ValidationException(errors);
-        }
+        K2703055Validation.throwIfAny(errors);
 
         K2703055Order order = new K2703055Order(ids.nextId(), customer, items, deliveryDate, timeSlot,
                 new K2703055PlacedState(), clock);

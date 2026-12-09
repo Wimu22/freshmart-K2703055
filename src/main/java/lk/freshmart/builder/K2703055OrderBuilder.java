@@ -18,6 +18,7 @@ import lk.freshmart.model.K2703055TimeSlot;
 import lk.freshmart.model.K2703055ValidationException;
 import lk.freshmart.observer.K2703055OrderObserver;
 import lk.freshmart.service.K2703055BillingService;
+import lk.freshmart.state.K2703055OrderStatus;
 import lk.freshmart.state.K2703055PlacedState;
 
 /**
@@ -31,6 +32,7 @@ import lk.freshmart.state.K2703055PlacedState;
  *         .addItem(milk, 2)
  *         .deliveryDate(tomorrow)
  *         .timeSlot(K2703055TimeSlot.MORNING)
+ *         .initialStatus(K2703055OrderStatus.PLACED)
  *         .withObserver(notifier)
  *         .build();
  * </pre>
@@ -47,7 +49,9 @@ import lk.freshmart.state.K2703055PlacedState;
  *   <li>the date is from tomorrow up to {@value #MAX_DAYS_AHEAD} days ahead
  *       (no same-day, no past dates – assumption 8);</li>
  *   <li>the product total reaches the highest minimum order value among the
- *       order's categories (assumption 1).</li>
+ *       order's categories (assumption 1);</li>
+ *   <li>the initial status is Placed (assumption 6: every order starts as
+ *       Placed; later statuses are only reached through the State pattern).</li>
  * </ul>
  * <p>On success it gives the order an ID, starts it in the Placed state and
  * attaches the observers. Use a new builder for each order.</p>
@@ -68,6 +72,7 @@ public class K2703055OrderBuilder {
     private final Map<K2703055Product, Integer> quantities = new LinkedHashMap<>();
     private LocalDate deliveryDate;
     private K2703055TimeSlot timeSlot;
+    private K2703055OrderStatus initialStatus = K2703055OrderStatus.PLACED;
     private final List<K2703055OrderObserver> observers = new ArrayList<>();
 
     /**
@@ -143,6 +148,18 @@ public class K2703055OrderBuilder {
     }
 
     /**
+     * Sets the status the new order starts in. Placed is the default and the
+     * only allowed value; anything else is reported by {@link #build()}.
+     *
+     * @param status the initial status
+     * @return this builder
+     */
+    public K2703055OrderBuilder initialStatus(K2703055OrderStatus status) {
+        this.initialStatus = status;
+        return this;
+    }
+
+    /**
      * Checks every order rule and creates the order.
      *
      * @return a new order in the Placed state, with the observers attached
@@ -159,6 +176,9 @@ public class K2703055OrderBuilder {
             errors.put("timeSlot", "Please choose a delivery time slot.");
         }
         checkMinimumOrderValue(errors, items);
+        if (initialStatus != K2703055OrderStatus.PLACED) {
+            errors.put("initialStatus", "A new order must start in the Placed status.");
+        }
         if (!errors.isEmpty()) {
             throw new K2703055ValidationException(errors);
         }

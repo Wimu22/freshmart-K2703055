@@ -20,6 +20,7 @@ import lk.freshmart.model.K2703055ValidationException;
 import lk.freshmart.observer.K2703055CustomerNotificationObserver;
 import lk.freshmart.observer.K2703055OrderAuditLogObserver;
 import lk.freshmart.repository.K2703055OrderRepository;
+import lk.freshmart.state.K2703055OrderStatus;
 
 /**
  * Everything to do with orders (report sections 2.4 and 2.5).
@@ -81,6 +82,7 @@ public class K2703055OrderService {
                 .forCustomer(customer)
                 .deliveryDate(deliveryDate)
                 .timeSlot(timeSlot)
+                .initialStatus(K2703055OrderStatus.PLACED)
                 .withObserver(notifications)
                 .withObserver(auditLog);
         for (K2703055CartItem item : cart.getItems()) {

@@ -214,6 +214,16 @@ class K2703055OrderBuilderTest {
     }
 
     /** A builder that would pass: 5 carrots, tomorrow morning. */
+    @Test
+    @DisplayName("A new order can only start in the Placed status")
+    void initialStatusMustBePlaced() {
+        assertEquals(K2703055OrderStatus.PLACED,
+                validBuilder().initialStatus(K2703055OrderStatus.PLACED).build().getStatus());
+
+        Map<String, String> errors = errorsOf(validBuilder().initialStatus(K2703055OrderStatus.DELIVERED));
+        assertEquals("A new order must start in the Placed status.", errors.get("initialStatus"));
+    }
+
     private K2703055OrderBuilder validBuilder() {
         return newBuilder().forCustomer(customer).addItem(carrots, 5)
                 .deliveryDate(TODAY.plusDays(1)).timeSlot(K2703055TimeSlot.MORNING);
